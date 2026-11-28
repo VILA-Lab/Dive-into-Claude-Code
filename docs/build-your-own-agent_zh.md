@@ -144,7 +144,7 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **明确一次工具操作如何跨越多个请求。** [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog)移除了协议级会话，应用通过显式句柄传递跨调用状态。工具需要补充输入时，[多轮请求协议](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr)返回 `input_required`；客户端带上 `inputResponses` 重试，并原样回传服务端提供的 `requestState`。这些是同一逻辑操作的多个独立请求，因此需要明确谁保存操作状态，以及重试如何处理可能已经发生的效果。
 
-**将命令授权绑定到已审阅的输入。** 在 [Claude Code v2.1.271](https://code.claude.com/docs/en/plugins-reference#plugin-install) 中，安装或更新插件可能需要用户批准市场声明的命令。命令显示但未执行时，`--json` 结果会包含该命令及其摘要值。用户审阅命令后，在自己的终端中传入 `--accept-command <sha256>`。同意绑定到该命令、插件和市场目录，任一项变化都会使其失效。
+**将命令授权绑定到已审阅的输入。** 在 [Claude Code v2.1.271](https://code.claude.com/docs/en/plugins/cli-reference#accept-a-displayed-install-command) 中，安装或更新插件可能需要用户批准市场声明的命令。命令显示但未执行时，`--json` 结果会包含该命令及其摘要值。用户审阅命令后，在自己的终端中传入 `--accept-command <sha256>`。同意绑定到该命令、插件和市场目录，任一项变化都会使其失效。
 
 **明确进程内扩展与各项权限检查的先后顺序。** Claude Code 的 [mods](https://code.claude.com/docs/en/plugins/mods/overview) 首次列于 v2.1.287 更新日志（2026 年 10 月 1 日），是在 Claude Code 进程内运行、不受沙箱限制的插件函数，可以在权限提示出现前批准工具调用。在存在托管设置或使用 Team、Enterprise 登录的机器上，内置守卫（`sec-default`）会先加载：deny 规则（除非管理员设置了 `allowModsToOverrideDenyRules`）和托管 `PreToolUse` hook 仍然优先；守卫读不到托管设置时会拒绝加载用户的 mod。用户的 mod 仍可批准 `ask` 规则本应提示的调用；在 auto mode 下，这类调用不经过分类器。[管理员指南](https://code.claude.com/docs/en/plugins/mods/admin)列出了这些规则；在赋予扩展批准权之前，应先确定它相对每项检查的位置。
 
@@ -178,7 +178,7 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **明确谁持有共享会话状态。** 在 [Agent Host Protocol](https://code.visualstudio.com/blogs/2026/08/26/agent-host-architecture) 中，宿主持有会话，并向多个客户端发送快照和有序更新。每个 harness 保留自己的 agent 循环、上下文管理和工具。因此，共同的会话接口仍需明确客户端操作在何时生效。
 
-**明确消息何时生效。** [VS Code 1.137](https://code.visualstudio.com/updates/v1_137#_agent-queued-messages) 会将 agent 发给忙碌 chat 的消息排队，当前回合成功结束后再按发送顺序开始处理排队消息。通过其 [Agent Host 工具](https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions#_orchestrate-sessions-from-agent-host-sessions) 向另一会话发送消息需要用户确认。既要规定发送权限，也要规定交付时机。
+**明确消息何时生效。** [VS Code 1.137](https://code.visualstudio.com/updates/v1_137#_agent-queued-messages) 会将 agent 发给忙碌 chat 的消息排队，当前回合成功结束后再按发送顺序开始处理排队消息。通过其 [Agent Host 工具](https://code.visualstudio.com/docs/agents/run/tools#_coordinate-work-across-sessions) 向另一会话发送消息时，是否需要用户确认取决于当前权限设置。既要规定发送权限，也要规定交付时机。
 
 **说明每个停止操作结束的是什么。** Claude Code 在 2026 年 9 月 17 日至 10 月 5 日的发布（v2.1.275 至 v2.1.290）中，把停止一个回合与停止后台工作分开。自 v2.1.281 起，send-now 键（ctrl+enter，在 Claude 仍在工作时发送排队消息）把正在运行的工具移到后台，而不取消当前回合；在 VS Code 扩展中，Stop 和 Escape 只结束当前回合，后台 agent 继续运行，可在 agent 地图中逐个停止（v2.1.286）。v2.1.285 为后台 shell 命令加入时限；自 v2.1.288 起，该时限只适用于无人值守的会话，例如 `-p`、Agent SDK、CI 和云端会话（[更新日志](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。每个停止操作都应说明它结束的是当前回合、某一项后台任务，还是会话中的全部工作，以及正在运行的工具会怎样处理。
 
@@ -215,7 +215,7 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **把操作标识写进工具契约。** [Where Does Exactly-Once Live?](https://arxiv.org/abs/2609.29095v1)（arXiv，2026 年 9 月 24 日）在工具边界注入故障，例如在 agent 停止等待之后才提交的写入，或被投递两次的请求。作者（仅一人）在合成基准上报告：被要求恰好执行一次的前沿模型，在确认丢失时几乎从不重复写入，但对仍在途或被投递两次的请求经常重复执行；为每次写入提供幂等键后，重复率从 28% 降到 4%。图运行时同样需要注意：自 [Google ADK 2.9.0](https://github.com/google/adk-python/releases/tag/v2.9.0)（9 月 10 日）起，失败的工作流节点会在恢复时重新运行，因此发布说明要求节点体保持幂等；一个执行了副作用后失败的节点，每次恢复都会再次执行该副作用。
 
-**为计划和活跃运行分别设置控制。** [VS Code Automations](https://code.visualstudio.com/docs/agents/run/automations) 处于 Preview。禁用计划会阻止后续计划运行，但不会停止当前运行；停止该会话是另一项操作。计划执行还要求机器保持唤醒：Agent Host 类型的自动化需要宿主进程运行，其他类型需要 VS Code 窗口运行。
+**分别控制计划和正在运行的会话。** 在 [VS Code Automations](https://code.visualstudio.com/docs/agents/run/automations) 中，禁用计划会阻止后续运行；如需停止当前会话，要单独操作。本地自动化需要机器保持唤醒：Agent Host 自动化需要宿主进程运行，其他本地自动化需要 VS Code 窗口运行。处于预览阶段的云端自动化可以在 GitHub 上运行，无需本机开机。
 
 **为中断调用选择重放规则。** [Pi Durable](https://earendil.com/posts/pi-durable/) 和 Vercel 的 [durable-harness](https://vercel.com/blog/making-every-harness-durable) 记录执行状态，让其他进程接续工作。工具需要明确的重放策略。重复外部写入前，用稳定的操作标识核实不确定的结果。Pi Durable 仍处于实验阶段。
 

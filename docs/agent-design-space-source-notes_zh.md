@@ -26,7 +26,7 @@
 
 <a id="source-skills-over-mcp-2026-11"></a>
 
-**11 月 24 日：** [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more)。公开测试期间，Claude 和 Claude Code 可以从实现 Skills 扩展的服务器按需加载技能。[Claude Code 文档](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers)列出了支持范围，要求使用 v2.1.331 或更新版本。如果用户只批准了当前版本，技能文件一旦变更，就需要重新检查权限。发布公告说明，Tasks 和 Elicitation 已向 Pro、Max、Ultra 正式提供，团队和企业正在陆续开通。公告将文件上传列为后续功能。
+**11 月 24 日：** [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more)。公开测试期间，Claude 和 Claude Code 可以从实现 Skills 扩展的服务器按需加载技能。[Claude Code 文档](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers)列出了支持范围，要求使用 v2.1.331 或更新版本。在支持按版本批准的模式下，技能文件变更会使原批准失效。发布公告说明，Tasks 和 Elicitation 已向 Pro、Max、Ultra 正式提供，团队和企业正在陆续开通。公告将文件上传列为后续功能。
 
 <a id="source-claude-ship-2026-11"></a>
 
@@ -48,11 +48,11 @@
 
 <a id="source-openai-jagged-frontier-2026-11"></a>
 
-**11 月 18 日：** [OpenAI 内部研发复盘](https://openai.com/index/research-acceleration-jagged-frontier/)。OpenAI 根据 8 月 1 日至 10 月 18 日的内部数据估计，在无人介入时，监测训练运行的成功率为 79%，编写推理与模型服务代码的成功率为 25%。这些数字只涵盖研究人员实际委派的任务。任务选择和模型能力都会影响不同时期的估计值。
+**11 月 18 日：** [OpenAI 内部研发复盘](https://openai.com/index/research-acceleration-jagged-frontier/)。OpenAI 根据 8 月 1 日至 10 月 18 日的内部数据估计，监控训练运行的任务有 79% 无需人工介入即可完成，编写推理与模型服务代码的任务为 25%。这些数字只涵盖研究人员实际委派的任务。任务选择和模型能力都可能影响不同时期的估计值。
 
 <a id="source-openai-async-input-2026-11"></a>
 
-**11 月 20 日：** [个人智能体的时间感知与异步输入](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents)。这个 Agents API 示例让会议简报智能体在等待用户回答时继续查资料。如果到点还没有回复，应用可以交付最近一次保存的简报。
+**11 月 20 日：** [个人智能体的时间感知与异步输入](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents)。在这个 Agents API 示例中，会议简报智能体通过异步函数向用户提问，等待回答时继续查资料。如果到截止时间仍未收到回复，应用可以交付最近一次保存的简报。
 
 ### Harness 评测与成本
 
@@ -62,7 +62,7 @@
 
 <a id="source-agency-cost-2026-11"></a>
 
-**11 月 9 日：** [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122)。作者使用实际运行轨迹和选定的基准任务，分析反复读取上下文和调用工具的成本。Agency 可以在不更换模型的情况下观察并优化现有 harness。论文称，原型实验中的端到端成本最多下降 35%，准确率略有下降。
+**11 月 9 日：** [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122)。作者使用实际运行轨迹和选定的基准任务，分析反复读取上下文和调用工具的成本。Agency 可以在不更换模型的情况下给现有 harness 加入监测，并对其进行优化。论文称，原型实验中的端到端成本最多下降 35%，准确率略有下降。
 
 ### 访谈与演示
 
