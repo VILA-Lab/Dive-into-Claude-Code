@@ -6,7 +6,7 @@
 
 每个生产级编码智能体都要回答同样的几个设计问题。Claude Code 给出的是其中一套答案。本指南介绍这些选择如何组合，以及你需要什么证据来判断它们是否适合自己的系统。
 
-**阅读范围：** 本文的 Claude Code 架构示例以本仓库分析的 v2.1.88 源码快照为准，后续产品变化和跨系统对照会单独标明。来源核验截至 2026 年 10 月 6 日；证据及限制见[架构分析](architecture_zh.md)和[来源说明](agent-design-space-source-notes_zh.md)。
+**阅读范围：** 本文的 Claude Code 架构示例以 v2.1.88 源码快照为准，详见[架构分析](architecture_zh.md)。后续版本和其他系统在[来源笔记](agent-design-space-source-notes_zh.md#refresh-2026-11-27)中单列。
 
 ---
 
@@ -29,6 +29,8 @@
 **保留前面已经满足的要求。** [LoopsBench](https://arxiv.org/html/2608.00267v1#S2.SS6)从开始就提供全部附带测试，但只有前置单元通过后，才启用当前开发单元的评分。已完成单元的测试会在后续工作中继续作为回归检查。agent 仍可自行选择编辑位置。
 
 **图也可以用于审查已完成的工作。** [Trace2Flow](https://arxiv.org/html/2609.13136v1#S4) 是一个研究原型，它把已完成的 agent 执行轨迹转成可编辑的工作流图。用户可以查看每步的输入输出、修改依赖并重新运行步骤。控制图指导执行，这种图则在运行后组织已记录的工作。应保留每个步骤与其轨迹证据的联系。
+
+**根据实际任务选择模型。** [LangChain 的路由器](https://www.langchain.com/blog/how-to-build-a-model-router-in-the-harness)根据每个线程的首条请求选择模型，并与固定模型的基线比较成本和 PR 合并情况。采用更便宜的模型层级前，先用自己的任务分布和验收检查做比较。
 
 **可以问自己的问题：**
 
@@ -56,6 +58,14 @@
 **区分信息访问与行动权限。** [Twin Agent](https://arxiv.org/html/2607.19595v1#S3.SS3) 的读取者从不可信来源提取提示，在固定长度限制内发给执行者。只有执行者能执行特权动作，它不能直接读取这些来源。应明确每个 agent 的输入与权限，再检查两者之间允许传递什么。
 
 [APPA v2](https://arxiv.org/html/2607.24625v2#S4)在执行前检查工具调用，并在数据进入上下文前检查实际返回值。它可以通过临时分支查看不可信数据，并预先限定返回格式。拒绝接收返回数据，不会撤销已经发生的外部效果。
+
+**限定可复用批准的范围。** [From Approval to Abuse](https://arxiv.org/abs/2610.22987v1) 研究仓库内容如何诱导智能体提出宽泛的允许规则。后续攻击以用户批准并保存规则为前提。保留这项授权前，应检查规则覆盖的资源、参数和有效期。
+
+**同时测试攻击与正常工作。** [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) 在选定的 harness 配置下同时衡量这两类结果。一项控制可能阻碍正常工作，同时仍留下其他攻击路径。测试应使用准备投入使用的模型、设置、工具和环境。
+
+**用实际参数检查每次工具调用。** 脚本可能在初次审查之后才计算出路径或目标。应在调用发生时检查工具权限并运行对应钩子。[Claude Code 的 Code Mode](agent-design-space-source-notes_zh.md#source-code-mode-2026-11)展示了脚本审查与逐调用检查的区别。
+
+**将凭据留在代码沙箱之外。** 限制沙箱能挂载的目录和网络访问范围。把会话历史和凭据留在沙箱之外。如果支持代理认证，让代理只为获准的请求附加凭据。可以对照[自托管 Managed Agents](agent-design-space-source-notes_zh.md#source-self-hosted-managed-agents-2026-11)与[外部沙箱原型](agent-design-space-source-notes_zh.md#source-external-sandboxes-2026-11)。
 
 **可以问自己的问题：**
 
@@ -102,6 +112,8 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **明确哪些指令文件生效，以及修改何时生效。** 自 Claude Code v2.1.277（2026 年 9 月 18 日）起，如果工作目录及其上级目录都没有 CLAUDE.md，项目会把 AGENTS.md 作为项目指令读取。[Project instructions 设置](https://code.claude.com/docs/en/memory)提供四种模式：优先读 CLAUDE.md，没有时读 AGENTS.md（默认）；两者都读；只读 CLAUDE.md；或只读托管指令。以这种方式读取的 AGENTS.md 不触发 InstructionsLoaded hook。[Codex 0.156.0](https://github.com/openai/codex/releases/tag/rust-v0.156.0)（9 月 22 日）在每次模型请求前重新加载全局指令，但仓库指令只在环境或信任级别变化时重新发现；新的子 agent 继承父 agent 已应用的指令快照。
 
+**确保重要技能说明在压缩后仍可按需读取。** [Superpowers v7.0.1](https://github.com/obra/superpowers/releases/tag/v7.0.1) 把辅助说明移入参考文件，在相关步骤才读取。检查智能体恢复工作时，是否仍能获得限制条件和恢复指令。即使技能在启动时已加载，也要检查压缩后能否重新读取相关参考文件。
+
 **可以问自己的问题：**
 
 - 目标、约束、待办、权限和证据中，哪些内容必须跨压缩或窗口重置保留？
@@ -136,6 +148,10 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **明确进程内扩展与各项权限检查的先后顺序。** Claude Code 的 [mods](https://code.claude.com/docs/en/plugins/mods/overview) 首次列于 v2.1.287 更新日志（2026 年 10 月 1 日），是在 Claude Code 进程内运行、不受沙箱限制的插件函数，可以在权限提示出现前批准工具调用。在存在托管设置或使用 Team、Enterprise 登录的机器上，内置守卫（`sec-default`）会先加载：deny 规则（除非管理员设置了 `allowModsToOverrideDenyRules`）和托管 `PreToolUse` hook 仍然优先；守卫读不到托管设置时会拒绝加载用户的 mod。用户的 mod 仍可批准 `ask` 规则本应提示的调用；在 auto mode 下，这类调用不经过分类器。[管理员指南](https://code.claude.com/docs/en/plugins/mods/admin)列出了这些规则；在赋予扩展批准权之前，应先确定它相对每项检查的位置。
 
+**将技能加载与工具可用性关联起来。** [Deep Agents](https://www.langchain.com/blog/revamping-skills-in-deep-agents) 可以在智能体读取说明时加入该技能绑定的工具。应用也可以预先加载指定说明，并显式刷新技能列表。需要规定这些变化何时生效。
+
+**审查整个技能包。** 检查脚本、依赖，以及它们能够访问的文件、网络和凭据。[Beyond Maliciousness](https://arxiv.org/abs/2610.19264v1) 区分这些能力与恶意意图。测试用户实际会触发的执行路径。
+
 **可以问自己的问题：**
 
 - 智能体会暴露多少工具，它们的 schema 何时进入上下文？
@@ -168,6 +184,8 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **明确 worker 能否质疑任务简报。** Cognition 在 [Fusion 设计说明](https://cognition.com/blog/local-fusion)中介绍了按模型组合调整简报细度、worker 质疑指令的空间，以及探索分工的做法。应把这些选择纳入委派协议，再用自己的模型和任务进行检验。
 
+**为每次操作明确身份。** LangChain 的[企业 harness 案例](https://www.langchain.com/blog/components-building-company-harness)区分代表用户执行与使用服务凭据执行，并将部分用户专属工具限制在私信中。应分别定义私密、共享和定时任务的访问权限，也要规定所保留记忆的范围。
+
 **可以问自己的问题：**
 
 - 子任务需要彼此的完整历史，还是只需要特定产物和消息？
@@ -199,6 +217,10 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **为计划和活跃运行分别设置控制。** [VS Code Automations](https://code.visualstudio.com/docs/agents/run/automations) 处于 Preview。禁用计划会阻止后续计划运行，但不会停止当前运行；停止该会话是另一项操作。计划执行还要求机器保持唤醒：Agent Host 类型的自动化需要宿主进程运行，其他类型需要 VS Code 窗口运行。
 
+**为中断调用选择重放规则。** [Pi Durable](https://earendil.com/posts/pi-durable/) 和 Vercel 的 [durable-harness](https://vercel.com/blog/making-every-harness-durable) 记录执行状态，让其他进程接续工作。工具需要明确的重放策略。重复外部写入前，用稳定的操作标识核实不确定的结果。Pi Durable 仍处于实验阶段。
+
+**等待输入时继续做不依赖回答的工作。** 标明哪些操作必须等用户回复，将它们留在待处理状态。如果截止时间先到，就交付已验证的结果，并说明还有哪些问题待确认。参见 [Agents API 示例](agent-design-space-source-notes_zh.md#source-openai-async-input-2026-11)。
+
 **可以问自己的问题：**
 
 - 新 worker 能否区分已完成的工作与结果尚不确定的动作？
@@ -225,6 +247,8 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 这些设计决策会在接受工作、恢复任务和复用经验时汇合。扩大循环的自主范围之前，应先明确这些检查。
 
+即使智能体报告成功，独立检查也应能拒绝不合格的补丁。是否接受或合并改动，由仓库策略决定。[Claude Ship](agent-design-space-source-notes_zh.md#source-claude-ship-2026-11)提供了把审查、修复与审批分开的例子。[Nadella 的访谈](agent-design-space-source-notes_zh.md#source-nadella-interview-2026-11)讨论了为什么要单独设计验证流程。
+
 | 状态转变 | 需要的证据 |
 |:-----------|:--------------------|
 | **推进或停止** | 当前任务要求、相关检查的结果、未解决的问题，以及继续或停止的理由。预算耗尽可以构成停止理由，但不能证明任务完成。 |
@@ -250,9 +274,14 @@ Mastra Factory 当前的[看板规则](https://factory.mastra.ai/configure/board
 
 记录哪些案例用于产生更新，哪些决定是否接受更新，哪些衡量最终表现。更新成本应包括失败候选和评价运行。
 
+**保留维护提案的依据。** Google 的 [ADK 通宵优化案例](https://developers.googleblog.com/en/optimizing-a-200000-line-python-codebase-overnight-with-gemini-4-argon/)记录了被接受和被否决的改动。OpenAI 的[维护案例](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family)结合在线配置和遥测进行检查。比较指令改动时，应保留提示和仓库快照，并记录审查者接受了什么、依据是什么。
+
 ---
 
 ## 构建者资源
+
+- [Google ADK recipes](https://github.com/google/adk-recipes)：从演示示例目录中学习清单、技能打包和运行检查的组织方式。
+- [Anthropic Skills](https://github.com/anthropics/skills) 与 [Cloudflare Skills](https://github.com/cloudflare/skills)：阅读厂商维护的技能及其参考资料。
 
 - [shareAI-lab/learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) —— 逐步构建一个小型编码智能体。
 - [ultraworkers/claw-code](https://github.com/ultraworkers/claw-code) —— Rust 重新实现，可用于研究不同的实现选择。

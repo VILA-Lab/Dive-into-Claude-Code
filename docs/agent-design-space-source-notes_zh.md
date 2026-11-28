@@ -4,13 +4,237 @@
 
 # 智能体系统设计空间：来源笔记
 
-更新日期：2026 年 10 月 14 日。
+更新日期：2026 年 11 月 27 日。
 
 本页说明[资源目录](../README_zh.md)和[设计指南](./build-your-own-agent_zh.md)所涉及的机制、实现选择及版本适用条件。[English version](./agent-design-space-source-notes.md)。
 
-2026 年 10 月 6 日和 9 月 15 日的来源笔记位于本节之后。
+2026 年 11 月 17 日及更早的来源笔记位于本节之后。
 
 <a id="用语约定"></a>
+
+<a id="refresh-2026-11-27"></a>
+
+## 智能体设计来源：2026 年 11 月 27 日
+
+本节补充 2026 年 10 月 27 日至 11 月 27 日期间发布或更新的资料。
+
+### Claude Code 的工具与审批
+
+<a id="source-code-mode-2026-11"></a>
+
+**11 月 12 日：** [Code Mode](https://code.claude.com/docs/en/code-mode)。[发布说明](https://code.claude.com/docs/en/changelog)将 v2.1.323 中的 Code Mode 标为实验功能，需主动开启。脚本可以调用多个工具，并选择返回哪些结果。在 auto mode 中，分类器在脚本运行前审查代码，看不到运行时计算出的值。针对具体工具的权限规则和 `PreToolUse` 钩子仍然适用。
+
+<a id="source-skills-over-mcp-2026-11"></a>
+
+**11 月 24 日：** [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more)。公开测试期间，Claude 和 Claude Code 可以从实现 Skills 扩展的服务器按需加载技能。[Claude Code 文档](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers)列出了支持范围，要求使用 v2.1.331 或更新版本。如果用户只批准了当前版本，技能文件一旦变更，就需要重新检查权限。发布公告说明，Tasks 和 Elicitation 已向 Pro、Max、Ultra 正式提供，团队和企业正在陆续开通。公告将文件上传列为后续功能。
+
+<a id="source-claude-ship-2026-11"></a>
+
+**11 月 23 日：** [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship)。Claude Ship 面向符合条件的 Claude Team 或 Enterprise 客户所用的 GitHub 仓库。Code Review 已正式可用，PR Steward 和 Claude Approvals 仍处于测试阶段。团队在仓库中维护审批策略，区分可以自动通过的改动和需要人工审批的改动。团队可以先观察审批结果，再把这项审批设为合并前的必需检查。PR 能否合并仍取决于分支规则。
+
+### 工程实践与运行时
+
+<a id="source-self-hosted-managed-agents-2026-11"></a>
+
+**11 月 12 日：** [自托管 Claude Managed Agents](https://claude.com/resources/articles/self-hosted-claude-managed-agents)。在私有测试中，客户负责运行控制面、会话数据库和工作节点，并选择将模型请求发给哪个提供商或网关。沙箱执行代码，harness 和会话历史留在沙箱之外。沙箱外的代理为受支持的 API 和 MCP 请求附加凭据。自托管这套服务并不意味着模型推理也在本地运行。
+
+<a id="source-external-sandboxes-2026-11"></a>
+
+**11 月 17 日：** [编码智能体的外部沙箱](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/)。智能体客户端留在宿主机上，命令交给独立的 Linux 沙箱执行。三个原型共用一套协议，使用者可以指定挂载目录和允许访问的主机。沙箱中的代码仍可修改挂载到沙箱中的可写文件。作者不建议将这些尚未充分审计的原型用于敏感工作。
+
+<a id="source-google-agent-architecture-2026-11"></a>
+
+**11 月 6 日：** [Google Cloud 智能体架构组件选型](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components)。[11 月 6 日更新记录](https://docs.cloud.google.com/architecture/release-notes#November_06_2026)说明了现有指南的修订范围。指南区分智能体执行与模型服务，也将身份和流量控制与 ADK 工作流、工具及技能一并纳入选型。这是一份面向 Google Cloud 的设计参考。
+
+<a id="source-openai-jagged-frontier-2026-11"></a>
+
+**11 月 18 日：** [OpenAI 内部研发复盘](https://openai.com/index/research-acceleration-jagged-frontier/)。OpenAI 根据 8 月 1 日至 10 月 18 日的内部数据估计，在无人介入时，监测训练运行的成功率为 79%，编写推理与模型服务代码的成功率为 25%。这些数字只涵盖研究人员实际委派的任务。任务选择和模型能力都会影响不同时期的估计值。
+
+<a id="source-openai-async-input-2026-11"></a>
+
+**11 月 20 日：** [个人智能体的时间感知与异步输入](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents)。这个 Agents API 示例让会议简报智能体在等待用户回答时继续查资料。如果到点还没有回复，应用可以交付最近一次保存的简报。
+
+### Harness 评测与成本
+
+<a id="source-frontierharness-v1-1-2026-11"></a>
+
+**11 月 17 日：** [FrontierHarness Eval v1.1](https://runta.com/blog/introducing-frontierharness-eval-v1-1/)。Runta 的 v1.1 发布报告覆盖 22 个 harness 配置、5 个模型，以及固定的 62 项终端任务；每个组合对每项任务运行 4 次。每次试验使用新的运行环境。评测采用各 harness 的默认设置和最高推理强度，报告通过率、成本和运行时间。结论适用于当时测试的配置、任务和价格。
+
+<a id="source-agency-cost-2026-11"></a>
+
+**11 月 9 日：** [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122)。作者使用实际运行轨迹和选定的基准任务，分析反复读取上下文和调用工具的成本。Agency 可以在不更换模型的情况下观察并优化现有 harness。论文称，原型实验中的端到端成本最多下降 35%，准确率略有下降。
+
+### 访谈与演示
+
+<a id="source-nadella-interview-2026-11"></a>
+
+**11 月 16 日：** [Satya Nadella 谈代码验证](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes)。Nadella 认为，生成代码的成本下降后，验证会成为制约因素。他讨论了怎样检查改动是否有效，并建议把模型、记忆和 harness 分开，方便分别替换。节目 12:32 开始谈验证，45:39 开始谈如何掌握自己的智能体技术栈。
+
+<a id="source-thariq-interview-2026-11"></a>
+
+**11 月 25 日：** [Thariq Shihipar 谈决策模型与人工控制](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/)。访谈以格斗游戏原型为例，展示设计者如何修改一个参数并立即试用结果。19:06 起，Shihipar 讨论如何让决策模型从设计者预先定义的动作中选择。
+
+<a id="refresh-2026-11-17"></a>
+
+## 智能体设计来源：2026 年 11 月 17 日
+
+- **11 月 5 日——[异步子智能体](https://www.langchain.com/blog/agents-are-going-async)：** Deep Agents 提供启动、查询、更新、取消和列出后台任务的工具。更新指令可以中断运行，也可以排队；协调者等待审批时，结果暂不投递。
+- **11 月 3 日——[浏览器工具评测](https://www.langchain.com/blog/how-we-optimized-browser-use-for-deep-agents)：** LangChain 在 WebVoyager 上比较七套工具，并在其他真实网站基准上评估后续改动。不同实验使用的模型、任务集和评分方式不同，报告结果不能当作通用排名。
+- **11 月 12 日——[跨客户端技能打包](https://github.blog/ai-and-ml/github-copilot/build-once-run-on-any-agent-a-practical-guide-to-agent-skills/)：** Data Forge 示例以技能文件为源，生成各客户端所需的插件和智能体文件。仍需维护各客户端的打包方式。
+- **11 月 3 日——[Dependabot 与 APM](https://github.blog/changelog/2026-11-03-dependabot-version-updates-support-agent-package-manager/)：** Dependabot 为 `apm.yml` 中受支持的 Git 依赖创建版本更新 PR，并在存在 `apm.lock.yaml` 时重新生成。GitHub 明确说明此集成不提供安全更新。
+- **11 月 4 日——[SkillSpector 2.13.4](https://github.com/NVIDIA/SkillSpector/releases/tag/v2.13.4)：** 该版本改进有界解析，以及对受支持的自动生成的 shell 辅助脚本和归档内容的检查。扫描结果和未覆盖部分仍需审查，扫描不能保证安全。
+- **11 月 13 日——[Kitesurf 开源](https://blog.cloudflare.com/kitesurf-open-source/)：** Cloudflare 以 Apache 2.0 许可开源面向智能体的浏览器引擎。它支持 CDP 和本地运行；部署到 Workers 需要付费计划。引擎仍在积极开发中。
+- **11 月 17 日——[主动式智能体](https://www.langchain.com/blog/what-weve-learned-building-proactive-agents)：** LangChain 介绍两个内部智能体的触发方式，以及如何利用用户反馈和结果维护记忆。这是特定部署的经验记录。
+
+<a id="refresh-2026-10-26"></a>
+
+## 智能体设计来源：2026 年 10 月 26 日
+
+本节收录 2026 年 9 月 22 日至 10 月 26 日发布或有实质更新的资料。产品行为以链接中的版本为准，研究结果由作者报告，未经独立复现。
+
+### 技能与扩展访问
+
+<a id="source-claude-api-dynamic-workflows-2026-10"></a>
+
+#### Claude API 技能：按任务选择工作流
+
+**2026 年 10 月 9 日，技能更新。** [提交](https://github.com/anthropics/skills/commit/dbd4588f9e1033efb41dad4bef2f7947c8993d44)
+
+Anthropic 在内置的 `claude-api` 技能中加入 Managed Agents 动态工作流和四个任务模板，分别用于查找缺陷、性能优化、监测清单和制作讲解视频。技能区分单个可检查交付物与需要多智能体分工的任务，也明确了允许访问的主机和沙箱无限制联网之间的区别。这些说明面向仍处于 beta 阶段的 Managed Agents。
+
+<a id="source-adk-recipes"></a>
+
+#### ADK recipes：让示例可发现、可测试
+
+**2026 年 10 月 15 日，官方文章。** [文章](https://developers.googleblog.com/en/three-layers-one-repo-a-tour-of-googleadk-recipes/) · [仓库](https://github.com/google/adk-recipes)
+
+Google 将原来的 `adk-samples` 仓库重组为 `core/`、`plugins/` 和 `contrib/`，分别存放参考模式、可安装技能和可部署示例。文章介绍了清单、`AGENTS.md`、运行测试和 CI 检查，帮助智能体选择并使用示例。进入仓库不代表已经进入 Agent Garden。Google 将这些内容定位为演示和起步示例，不作为正式支持的产品，也不建议直接用于生产。
+
+<a id="source-cloudflare-skills-mcp"></a>
+
+#### Cloudflare：通过 MCP 发现技能文件
+
+**2026 年 10 月 10 日和 15 日，分发方式更新与技能增补。** [MCP 公告](https://developers.cloudflare.com/changelog/post/2026-10-10-cloudflare-mcp-skills/) · [技能提交](https://github.com/cloudflare/skills/commit/be9f5e1e940fcf8567ff723cc03b8a8448c4082f)
+
+Cloudflare API MCP 服务器通过 Skills over MCP 扩展提供技能。兼容客户端用 `skills/list` 发现技能，再通过 `skill://<name>/<path>` 读取文件。客户端必须支持该扩展。10 月 15 日的仓库更新新增了面向 Gateway Forward 策略的 `gateway-workers` 技能，要求智能体查阅当前文档，并在实际 Gateway 路径上验证实现。
+
+<a id="source-deepagents-skills-2026-10"></a>
+
+#### Deep Agents：一起加载技能及其工具
+
+**2026 年 10 月 5 日和 7 日，0.7.22 与 0.7.23 版。** [文章](https://www.langchain.com/blog/revamping-skills-in-deep-agents) · [变更记录](https://github.com/langchain-ai/deepagents/blob/main/libs/deepagents/CHANGELOG.md)
+
+0.7.22 版允许工具定义随技能读取进入上下文。0.7.23 版加入 `pinned_skills`，在下一次模型调用前加载指定技能的说明。这里固定的是上下文中的说明，不是软件包版本。重载功能早于这两个版本：调用方将 `skills_metadata` 重置为 `None` 后才会刷新。工具加载时能否保留提示缓存，取决于模型是否支持。
+
+<a id="source-superpowers-7-0-1"></a>
+
+#### Superpowers：让工作流约束在压缩后仍然可读
+
+**2026 年 10 月 21 日，v7.0.1。** [发布说明](https://github.com/obra/superpowers/releases/tag/v7.0.1)
+
+该版本调整 brainstorming，先读取项目上下文，再提出问题。它还把长技能中的辅助说明移入参考文件，在相关步骤才读取。维护者将这一调整与 Claude Code 压缩时丢失说明的问题联系起来，并加入技能大小检查。这是该框架针对特定客户端限制采取的措施。
+
+<a id="source-agent-skills-0-6-13"></a>
+
+#### Agent Skills：检查触发条件、示例和客户端支持声明
+
+**2026 年 10 月 13 日，0.6.13 版。** [发布说明](https://github.com/addyosmani/agent-skills/releases/tag/0.6.13)
+
+Addy Osmani 的技能集修复了失效示例、TDD 触发、hook 状态处理和评测用的测试样例。客户端指南区分维护者实际运行过的集成与其他文档选项。发布说明还纠正了审查命令会创建专业角色子智能体的说法。技能能否触发、示例能否运行，以及客户端的实际行为，需要分别检查。发布说明中的测试结果由维护者提供。
+
+### 运行时、身份与恢复
+
+<a id="source-pi-durable"></a>
+
+#### Pi Durable：按明确的重放规则恢复工作
+
+**2026 年 10 月 1 日，Pi 1.0 与 Pi Durable 公告。** [公告](https://earendil.com/posts/pi-1-0/) · [设计说明](https://earendil.com/posts/pi-durable/) · [软件包文档](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md)
+
+Pi 1.0 加入 codemode 和延迟工具加载。Pi Durable 是面向长时运行应用的独立实验性 harness，可保存任务检查点并恢复中断的工作。工具是否重放取决于各自的安全策略。重复提交可以沿用 `requestId`，外部写入仍需自行处理幂等性或恢复。实验性 API 可能在没有预告的情况下变更。
+
+<a id="source-vercel-durable-harness"></a>
+
+#### Vercel：持久保存调用意图和结果
+
+**2026 年 10 月 19 日，工程文章。** [文章](https://vercel.com/blog/making-every-harness-durable)
+
+Vercel 介绍了用于现有编码 harness 的 `durable-harness` 适配层。持久日志在模型或工具调用前记录意图，完成后记录结果，队列据此重新启动中断的回合。已完成的结果会被复用；标为可安全重放的中断工具可以再次执行，其他中断工具则返回待核实的结果状态。工作目录持久化与调用恢复仍需分别处理。
+
+<a id="source-company-harness"></a>
+
+#### 企业 harness：区分用户身份和服务身份
+
+**2026 年 10 月 24 日，工程文章。** [文章](https://www.langchain.com/blog/components-building-company-harness)
+
+Harrison Chase 和 Caspar Broekhuizen 总结了 LangChain 内部智能体的五项需求：工作入口、身份、记忆、沙箱执行和定时运行。案例区分代表用户操作与使用服务账户，并将部分用户专属工具限制在私信中。记忆也分为共享范围与用户范围。这些做法来自该公司的实际实现。
+
+### 工具与权限
+
+<a id="source-cloudflare-mcp-step-up"></a>
+
+#### Cloudflare MCP：在任务需要时增加授权范围
+
+**2026 年 10 月 19 日，服务更新。** [变更记录](https://developers.cloudflare.com/changelog/post/2026-10-19-cloudflare-mcp-step-up/)
+
+Cloudflare 的 MCP 服务器支持增量授权。客户端可以从最小授权范围开始；工具需要更多权限时返回 `insufficient_scope`，再由兼容客户端请求批准，已有授权会保留。客户端必须支持增量授权。这种设计将首次连接的同意与后续任务需要的访问权限分开处理。
+
+<a id="source-skills-capability-profile"></a>
+
+#### 技能包：检查实际可用的能力
+
+**2026 年 10 月 13 日，arXiv v1。** [论文](https://arxiv.org/abs/2610.19264v1)
+
+Beyond Maliciousness 分析了两个技能市场中的 6,309 个条目，结合技能包、依赖检查和沙箱轨迹，研究工具声明与实际能力之间的差距。具有 shell 等能力，不代表存在恶意意图。威胁判定使用模型，沙箱轨迹也只覆盖实际触发的行为。结果适用于该次扫描的语料，不能直接推广到整个技能生态。
+
+<a id="source-approval-rule-escalation"></a>
+
+#### 可复用批准：审查智能体提出的规则
+
+**2026 年 10 月 16 日，arXiv v1。** [论文](https://arxiv.org/abs/2610.22987v1)
+
+From Approval to Abuse 研究仓库中的对抗性内容如何诱导 Claude Code 和 Codex CLI 提出宽泛、可复用的允许规则。攻击者控制仓库内容，不能直接修改 harness 策略。后续攻击以用户批准并保存规则为前提。研究关注不可信上下文如何影响权限请求，以及授权如何持续生效。实验成功率依赖这些条件。
+
+### 评测与维护
+
+<a id="source-harness-model-routing"></a>
+
+#### 模型路由：同时比较成本和被接受的工作
+
+**2026 年 10 月 1 日，工程文章。** [文章](https://www.langchain.com/blog/how-to-build-a-model-router-in-the-harness)
+
+LangChain 根据实际任务类型和模型分层，为 Open SWE 构建路由器。该实现每个线程只选择一次模型。厂商报告的 973 个线程 A/B 测试中，成本中位数下降了 64%，PR 合并率的差异未达统计显著性。这不等于证明质量完全相同。文章将子智能体路由和线程中途切换模型列为后续工作。
+
+<a id="source-openai-maintenance"></a>
+
+#### 软件维护：为每项改动保留证据
+
+**2026 年 10 月 14 日，官方开发者文章。** [文章](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family)
+
+OpenAI 介绍了结合在线配置、遥测、Git 历史和审查反馈开展维护的做法，在清理旧代码时保留运维保护措施。模型比较使用同一任务，记录被接受的发现和成本。另一个示例从相同仓库快照重放同一提示，检查 `AGENTS.md` 改动的效果。这些结果来自一个内部团队的工作流。
+
+<a id="source-google-overnight-adk"></a>
+
+#### ADK 通宵运行：区分提案与实际合入的改动
+
+**2026 年 10 月 13 日，官方开发者文章。** [文章](https://developers.googleblog.com/en/optimizing-a-200000-line-python-codebase-overnight-with-gemini-4-argon/)
+
+Google 介绍了一次结合仓库技能和持久目标的 ADK 优化任务。智能体提出六项优化，维护者接受两项、否决四项。文章记录了基准测试、兼容性检查和否决理由。两轮任务之间同时改变了说明和目标配置，因此不能单独将差异归因于技能。
+
+<a id="source-harnesssecurity-bench"></a>
+
+#### HarnessSecurity-Bench：同时衡量攻击与正常任务
+
+**2026 年 10 月 6 日，arXiv v1；10 月 10 日修订为 v2。** [论文](https://arxiv.org/abs/2610.07639v2)
+
+该基准用 23 项任务比较六种编码 harness 的九种控制措施，分别评估任务效用和攻击效果。核心实验在基于 Docker 的测试环境中使用 GLM-5.2，并在相关设置中由 LLM 模拟权限审查。控制措施可能阻碍正常工作，其他执行路径也可能留下攻击机会。结果适用于所测设置和威胁模型。
+
+<a id="source-meta-skills-harness"></a>
+
+#### 元技能：将反馈转化为针对任务的执行支持
+
+**2026 年 9 月 29 日，arXiv v1；10 月 1 日修订为 v2。** [论文](https://arxiv.org/abs/2609.38143v2)
+
+构建智能体从目标智能体的开发运行中学习可复用的执行支持选择规则，再用固定的技能库为未见任务构建 harness。研究将其与不使用技能的构建方式、直接向目标智能体提供技能进行比较。实验覆盖 Harness-Bench 和 NewtonBench，使用特定模型与预算。收益因目标模型而异，继续改进也不总能提高成绩。
 
 <a id="refresh-2026-10-14"></a>
 

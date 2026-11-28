@@ -6,7 +6,7 @@
 
 Every production coding agent must answer the same recurring design questions. Claude Code is one set of answers. This guide maps the choices, explains where they can be combined, and asks what evidence would justify them in your own system.
 
-**Scope:** Claude Code architecture examples refer to the v2.1.88 snapshot analyzed in this repository. Later product releases and cross-system comparisons are identified separately; sources were reviewed through October 6, 2026. See the [architecture analysis](architecture.md) and [source notes](agent-design-space-source-notes.md) for evidence and limitations.
+**Scope:** Claude Code architecture examples use the v2.1.88 snapshot. The [architecture analysis](architecture.md) describes that snapshot. Later releases and other systems are covered separately in the [source notes](agent-design-space-source-notes.md#refresh-2026-11-27).
 
 ---
 
@@ -29,6 +29,8 @@ A graph can define dependencies and acceptance conditions while an agent inside 
 **Keep earlier requirements in scope.** [LoopsBench](https://arxiv.org/html/2608.00267v1#S2.SS6) provides all attached tests from the start, but activates scoring for a development unit only after its prerequisites pass. Tests for completed units remain active as regression checks during later work. The agent remains free to choose where to edit.
 
 **Use a graph to review completed work, too.** [Trace2Flow](https://arxiv.org/html/2609.13136v1#S4) is a research prototype that turns a completed agent trace into an editable workflow graph. Users can inspect step inputs and outputs, change dependencies, and rerun steps. A control graph guides execution; this graph organizes recorded work afterward. Keep the connection between each step and its trace evidence.
+
+**Route models from observed tasks.** [LangChain's router](https://www.langchain.com/blog/how-to-build-a-model-router-in-the-harness) selects a model from the first request in each thread. It compares cost and merged PRs against a fixed-model baseline. Use your own task mix and acceptance checks before adopting a cheaper tier.
 
 **Questions to ask yourself:**
 
@@ -56,6 +58,14 @@ A graph can define dependencies and acceptance conditions while an agent inside 
 **Separate information access from action authority.** [Twin Agent](https://arxiv.org/html/2607.19595v1#S3.SS3) limits the length of hints that a reader sends from untrusted sources to an executor. Only the executor can perform privileged actions, and it cannot read those sources directly. Define each agent's inputs and permissions, then check what can pass between them.
 
 [APPA v2](https://arxiv.org/html/2607.24625v2#S4) checks a tool call before execution and checks its actual return before the data enters context. It can use a temporary branch to inspect untrusted data, with a predefined return format. Rejecting returned data does not undo an external effect that already occurred.
+
+**Scope reusable approvals.** [From Approval to Abuse](https://arxiv.org/abs/2610.22987v1) studies repository content that steers agents toward broad allow-rules. Its later attacks require the user to approve and save the rule. Review the proposed resources, arguments, and lifetime before retaining that authority.
+
+**Test legitimate work alongside attacks.** [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) measures both outcomes across selected harness configurations. A control can block valid work while leaving another attack path available. Test the exact model, settings, tools, and environment you plan to use.
+
+**Check each tool call with its actual arguments.** A script can compute a path or destination after its initial review. Apply tool permissions and hooks when the script makes the call. [Claude Code's Code Mode](agent-design-space-source-notes.md#source-code-mode-2026-11) illustrates the difference between script review and call checks.
+
+**Keep credentials outside the code sandbox.** Limit what the sandbox can mount and reach. Keep session history and credentials outside the sandbox. Where supported, use a proxy that adds credentials only to authorized requests. Compare [self-hosted Managed Agents](agent-design-space-source-notes.md#source-self-hosted-managed-agents-2026-11) with the [external sandbox prototypes](agent-design-space-source-notes.md#source-external-sandboxes-2026-11).
 
 **Questions to ask yourself:**
 
@@ -102,6 +112,8 @@ Codex's September 8 [main-branch update](https://github.com/openai/codex/commit/
 
 **Decide which instruction files apply and when edits take effect.** From Claude Code v2.1.277 (September 18, 2026), a project with no CLAUDE.md in the working directory or its parents uses AGENTS.md as project instructions. A [Project instructions setting](https://code.claude.com/docs/en/memory) offers four modes: CLAUDE.md, falling back to AGENTS.md when there is none (the default); both files; CLAUDE.md only; or managed instructions only. AGENTS.md loaded this way does not fire InstructionsLoaded hooks. [Codex 0.156.0](https://github.com/openai/codex/releases/tag/rust-v0.156.0) (September 22) reloads global instructions at each model-request boundary but rediscovers repository instructions only when the environment or trust level changes, and new subagents inherit the parent's applied snapshot.
 
+**Keep important skill instructions available after compaction.** [Superpowers v7.0.1](https://github.com/obra/superpowers/releases/tag/v7.0.1) moves supporting instructions into reference files read at the relevant step. Check that limits and recovery instructions remain available when the agent resumes. Check that references remain available after compaction, even if the skill loaded at startup.
+
 **Questions to ask yourself:**
 
 - What must survive compaction or a window reset: the goal, constraints, pending work, permissions, and evidence?
@@ -136,6 +148,10 @@ Treat these as conceptual boundaries; implementations need not use these functio
 
 **Decide where in-process extensions sit among your permission checks.** Claude Code [mods](https://code.claude.com/docs/en/plugins/mods/overview), first listed in the v2.1.287 changelog (October 1, 2026), are plugin functions that run inside the Claude Code process without a sandbox and can approve a tool call before the permission prompt appears. On machines with managed settings or a Team or Enterprise login, a built-in guard (`sec-default`) loads first: deny rules (unless the administrator sets `allowModsToOverrideDenyRules`) and managed `PreToolUse` hooks still take precedence, and the guard refuses users' mods if it cannot read managed settings. A user's mod can still approve a call that an `ask` rule would prompt for, and in auto mode such a call skips the classifier. The [administrator guide](https://code.claude.com/docs/en/plugins/mods/admin) lists these rules; decide where each extension sits relative to every check before giving it approval power.
 
+**Link skill loading to tool availability.** [Deep Agents](https://www.langchain.com/blog/revamping-skills-in-deep-agents) can add a skill's bound tools when the agent reads its instructions. Apps can also preload named instructions and explicitly refresh the skill list. Specify when these changes take effect.
+
+**Review the whole skill bundle.** Inspect scripts, dependencies, and reachable filesystem, network, and credential access. [Beyond Maliciousness](https://arxiv.org/abs/2610.19264v1) separates these capabilities from malicious intent. Test the paths your users will invoke.
+
 **Questions to ask yourself:**
 
 - How many tools will your agent expose, and when will their schemas enter context?
@@ -168,6 +184,8 @@ Treat these as conceptual boundaries; implementations need not use these functio
 
 **Decide whether a worker may question its brief.** In its [Fusion design account](https://cognition.com/blog/local-fusion), Cognition describes adjusting brief detail, how much the worker may question instructions, and exploration duties for each model pair. Include these choices in the delegation protocol and test them with the models and tasks you use.
 
+**Resolve identity for each action.** LangChain's [company harness account](https://www.langchain.com/blog/components-building-company-harness) distinguishes actions for a user from actions with service credentials. Some user-specific tools are restricted to direct messages. Define access for private, shared, and scheduled work, including the scope of retained memory.
+
 **Questions to ask yourself:**
 
 - Do child tasks need each other's history, or only specific artifacts and messages?
@@ -199,6 +217,10 @@ For example, Temporal's Deep Agents integration, [announced as a pre-release](ht
 
 **Give schedules and active runs separate controls.** [VS Code Automations](https://code.visualstudio.com/docs/agents/run/automations) is in Preview. Disabling its schedule prevents future scheduled runs but leaves the active run in progress; stopping that session is a separate action. Scheduled work also requires an awake machine: Agent Host automations need a running host process, while other automations need a running VS Code window.
 
+**Choose replay rules for interrupted calls.** [Pi Durable](https://earendil.com/posts/pi-durable/) and Vercel's [durable-harness](https://vercel.com/blog/making-every-harness-durable) record work so another process can continue it. Tools need explicit replay policies. Use stable operation identities to check uncertain outcomes before repeating external writes. Pi Durable remains experimental.
+
+**Keep independent work running while waiting for input.** Mark which operations depend on the reply, and keep those operations pending. If a deadline passes first, deliver the verified work available and say what remains open. See the [Agents API example](agent-design-space-source-notes.md#source-openai-async-input-2026-11).
+
 **Questions to ask yourself:**
 
 - Can a new worker tell completed work from an action whose outcome is still unknown?
@@ -225,6 +247,8 @@ Three principles connect these decisions in Claude Code with the broader design 
 
 These decisions meet at the points where the system accepts work, resumes it, or learns from it. Define those checks before giving a loop more autonomy.
 
+Use checks that can reject a patch even when the agent reports success. Let repository policy determine which patches can be accepted or merged. [Claude Ship](agent-design-space-source-notes.md#source-claude-ship-2026-11) is one example of separating review, repairs, and approval. [Nadella's interview](agent-design-space-source-notes.md#source-nadella-interview-2026-11) explains why independent verification deserves its own design work.
+
 | Transition | Evidence to require |
 |:-----------|:--------------------|
 | **Advance or stop** | Current task requirements, results of the relevant checks, unresolved issues, and a reason to continue or stop. Reaching a budget limit is a stop reason, not proof of completion. |
@@ -250,9 +274,14 @@ Mastra Factory's current [board rules](https://factory.mastra.ai/configure/board
 
 Record which cases produce an update, which decide whether to accept it, and which measure its final performance. Include failed candidates and evaluation runs in the update cost.
 
+**Keep the evidence behind maintenance proposals.** Google's [overnight ADK account](https://developers.googleblog.com/en/optimizing-a-200000-line-python-codebase-overnight-with-gemini-4-argon/) records accepted and rejected changes. OpenAI's [maintenance account](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family) checks live configuration and telemetry. Preserve the prompt and repository snapshot when comparing instruction changes. Record what reviewers accepted and why.
+
 ---
 
 ## Resources for Builders
+
+- [Google ADK recipes](https://github.com/google/adk-recipes): Study manifests, skill packaging, and runnable checks in a catalog of demonstration recipes.
+- [Anthropic Skills](https://github.com/anthropics/skills) and [Cloudflare Skills](https://github.com/cloudflare/skills): Read vendor-maintained skills and their supporting references.
 
 - [shareAI-lab/learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) — Build a small coding agent step by step.
 - [ultraworkers/claw-code](https://github.com/ultraworkers/claw-code) — A Rust reimplementation for studying alternative implementation choices.

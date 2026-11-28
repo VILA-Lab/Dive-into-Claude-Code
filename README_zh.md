@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="./README.md">English</a> | <b>中文</b>
+  <a href="./README.md">English</a> | <b>中文</b> | <a href="./docs/locales/README_ko.md">한국어</a> | <a href="./docs/locales/README_ja.md">日本語</a> | <a href="./docs/locales/README_ru.md">Русский</a> | <a href="./docs/locales/README_vi.md">Tiếng Việt</a> | <a href="./docs/locales/README_ar.md">العربية</a>
 </p>
 
 > **一份面向 Claude Code（v2.1.88，约 1,900 个 TypeScript 文件、约 512K 行代码）的全面源码级架构分析，附带社区分析精选、面向智能体开发者的设计空间指南，以及跨系统对比。**
@@ -74,7 +74,9 @@
 
 `1,884 个文件` · `约 512K 行` · `v2.1.88` · `7 个安全层` · `5 个压缩阶段` · `54 个工具` · `27 个钩子事件` · `4 个扩展机制` · `7 个权限模式`
 
-架构部分分析的是 **Claude Code v2.1.88**；设计指南和资源目录在此基础上补充了截至 **2026 年 10 月 6 日**核查的工作，Claude Code 与 Codex 的发布说明核查至 **2026 年 10 月 14 日**。顶部 PDF 链接指向 [2026 年 10 月 10 日的 arXiv v3](https://arxiv.org/abs/2604.14228v3)。v3 重画了分层架构图（图 3）和上下文构建图（图 6），并澄清了会话恢复和预信任窗口的行为。[arXiv v2](https://arxiv.org/abs/2604.14228v2) 和[仓库中的 2026 年 4 月 PDF](./paper/Dive_into_Claude_Code.pdf)保留为历史版本。
+架构部分分析的是 **Claude Code v2.1.88**。[11 月 27 日的来源笔记](./docs/agent-design-space-source-notes_zh.md#refresh-2026-11-27)收录了 Code Mode、Skills over MCP、Claude Ship，以及近期的 harness 设计和评测资料。上一轮 Claude Code 与 Codex 发布动态汇总截至 **2026 年 10 月 14 日**。
+
+顶部 PDF 链接指向 [2026 年 10 月 10 日的 arXiv v3](https://arxiv.org/abs/2604.14228v3)。v3 重画了分层架构图（图 3）和上下文构建图（图 6），并澄清了会话恢复和早期版本的预信任窗口行为。[arXiv v2](https://arxiv.org/abs/2604.14228v2) 和[仓库中的 2026 年 4 月 PDF](./paper/Dive_into_Claude_Code.pdf)保留为历史版本。
 
 ---
 
@@ -425,6 +427,9 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 文档 | 主题 |
 |:---------|:------|
+| [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323 加入这项实验功能，需主动开启。JavaScript 可以组合多次工具调用，并选择哪些输出返回给模型。工具的权限规则和钩子仍然适用。 |
+| [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) | 兼容的服务器可以同时提供工具和技能。客户端按需加载技能，服务器可以更新内容。技能分发处于公开测试阶段，公告称文件上传将在之后推出。 |
+| [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) | 在 GitHub 上将 PR 审查、修复和按策略审批分开。PR Steward 和 Claude Approvals 处于测试阶段，现有分支保护和必需检查仍然适用。 |
 | [How Claude Code Works](https://code.claude.com/docs/en/how-claude-code-works) | 智能体循环、工具和终端自动化的官方概述。 |
 | [Permissions](https://code.claude.com/docs/en/permissions) | 分层权限系统、模式、细粒度规则。 |
 | [Hooks](https://code.claude.com/docs/en/hooks) | 27 事件钩子参考、执行模型、生命周期事件。 |
@@ -499,6 +504,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 文章 | 它的价值所在 |
 |:--------|:---------------------|
+| [Satya Nadella 谈代码验证](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes) | Nadella 与 Gergely Orosz 讨论了如何独立验证代码，以及为什么要让 harness、记忆和模型可以各自替换。 |
+| [Thariq Shihipar 谈决策模型与人工控制](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/) | 通过游戏原型展示设计者如何直接调整参数，并讨论让模型从设计者预先定义的动作中选择。 |
 | [Marco Kotrotsos — "Claude Code Internals"（15 部分系列）](https://kotrotsos.medium.com/claude-code-internals-part-1-high-level-architecture-9881c68c799f) | 源码泄露前最系统的分析。架构、智能体循环、权限、子智能体、MCP、遥测。 |
 | [Alex Kim — "The Claude Code Source Leak"](https://alex000kim.com/posts/2026-03-31-claude-code-source-leak/) | 反蒸馏机制、挫折检测、Undercover Mode、每天约 25 万次浪费的 API 调用。 |
 | [Haseeb Qureshi — 跨智能体架构比较](https://gist.github.com/Haseeb-Qureshi/2213cc0487ea71d62572a645d7582518) | Claude Code vs Codex vs Cline vs OpenCode——架构级比较。 |
@@ -539,6 +546,20 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 资源 | 厂商 | 亮点 |
 |:---------|:-------|:---------------|
+| [Google Cloud 智能体架构组件选型](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components) | Google Cloud | 分别说明如何选择智能体运行时、模型运行时、工具、记忆和治理措施。11 月更新补充了 ADK 工作流、技能和治理方面的说明。 |
+| [OpenAI 内部研发复盘](https://openai.com/index/research-acceleration-jagged-frontier/) | OpenAI | 据 OpenAI 估计，在无人介入时，智能体监测训练运行的成功率高于编写推理与模型服务代码的成功率。研究人员委派的任务也会随时间变化。 |
+| [个人智能体的时间感知与异步输入](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents) | OpenAI | 在这个 Agents API 示例中，智能体等回复时可以继续查资料。到交付时间还未收到回复，应用可以交付已保存的简报。 |
+| [Agents Are Going Async](https://www.langchain.com/blog/agents-are-going-async) | LangChain | Deep Agents 支持在后台运行子智能体，协调者可以继续与用户交互。后续指令可以中断当前任务，也可以排队等待；协调者等待审批时，结果暂不投递。 |
+| [优化 Deep Agents 的浏览器使用](https://www.langchain.com/blog/how-we-optimized-browser-use-for-deep-agents) | LangChain | 在真实网站任务上比较七套浏览器工具，再结合运行轨迹与评测调整工具。结果受任务、模型和评分方式影响。 |
+| [一套技能适配多个智能体](https://github.blog/ai-and-ml/github-copilot/build-once-run-on-any-agent-a-practical-guide-to-agent-skills/) | GitHub | 只维护一套技能指令，再由打包脚本为各客户端生成所需文件。 |
+| [Dependabot 支持 Agent Package Manager 版本更新](https://github.blog/changelog/2026-11-03-dependabot-version-updates-support-agent-package-manager/) | GitHub | 为 `apm.yml` 中受支持的 Git 依赖创建更新 PR，如果已有锁文件，也会一并更新。该集成提供版本更新，不提供安全更新。 |
+| [SkillSpector](https://github.com/NVIDIA/SkillSpector) | NVIDIA | 扫描技能包中的安全问题。[11 月 4 日版本](https://github.com/NVIDIA/SkillSpector/releases/tag/v2.13.4)改进了源码检查和有界解析。使用时应查看报告的问题和扫描覆盖范围，未发现问题不代表技能安全。 |
+| [Kitesurf 开源](https://blog.cloudflare.com/kitesurf-open-source/) | Cloudflare | 面向智能体的实验性浏览器引擎，采用 Apache 2.0 许可；支持 CDP，可在本地或 Workers 上运行，项目仍在开发中。 |
+| [构建主动式智能体的经验](https://www.langchain.com/blog/what-weve-learned-building-proactive-agents) | LangChain | 以两个内部智能体为例，介绍事件和定时触发、利用反馈维护记忆以及记忆过期处理。这些是运行经验，并非对照实验。 |
+| [Deep Agents 技能机制更新](https://www.langchain.com/blog/revamping-skills-in-deep-agents) | LangChain | Deep Agents 在读取技能后才暴露该技能绑定的工具定义。应用可以预先加载指定技能的说明，也可以显式刷新技能列表。工具加载时能否保留提示缓存，取决于模型是否支持动态工具更新。版本与日期见[来源说明](./docs/agent-design-space-source-notes_zh.md#source-deepagents-skills-2026-10)。 |
+| [在 harness 中构建模型路由器](https://www.langchain.com/blog/how-to-build-a-model-router-in-the-harness) | LangChain | 根据实际任务类型和模型分层，为 Open SWE 线程选择模型。生产 A/B 测试同时衡量成本和 PR 合并情况。该实现每个线程只选择一次模型。成本下降且合并率差异未达显著性，不等于证明质量完全相同。 |
+| [使用 GPT-6 系列维护软件](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family) | OpenAI | 结合在线配置、遥测和审查反馈检查维护提案，比较被接受的发现和模型成本。文章还从相同仓库快照重放同一提示，检验一条指令改动的效果。 |
+| [通宵优化 20 万行 Python 代码库](https://developers.googleblog.com/en/optimizing-a-200000-line-python-codebase-overnight-with-gemini-4-argon/) | Google | 介绍结合仓库技能和持久目标的 ADK 优化任务。维护者接受六项提案中的两项。文章记录了否决理由和兼容性检查，两轮之间的变化不能单独归因于技能。 |
 | [Codex v0.153.4](https://github.com/openai/codex/releases/tag/rust-v0.153.4) | OpenAI | 以固定版本对照摘要式压缩、实验性上下文窗口管理和跨会话记忆。[来源说明](./docs/agent-design-space-source-notes_zh.md#source-codex-memory)区分各自的启用条件与生命周期，并单列后续加入的模型能力检查。 |
 | [Deep Agents vs LangChain vs LangGraph](https://www.langchain.com/blog/deep-agents-vs-langchain-vs-langgraph) | LangChain | 说明自家 harness、框架与运行时如何组合：智能体循环可以运行在图中，自定义图也可作为子智能体使用。发表于 2026 年 8 月 6 日，是理解指南中“推理放在哪里”的一份较早资料。 |
 | [Cloud Agents and Cursor Harness Improvements](https://cursor.com/changelog/08-19-26)、[Self-hosted machines](https://cursor.com/changelog/self-hosted-machines)、[Projects](https://cursor.com/changelog/projects) | Cursor | 8 月 19 日更新加入事件订阅、长期目标和在独立机器上运行的子智能体；9 月 2 日加入命名 worker 池调度。这些机制说明目标、会话和执行机器可以有不同的生命周期；发布说明尚不足以证明事件或结果能恰好交付一次。 9 月 10 日推出 beta 的 Projects 增加云端协调器：规划工作、委派实现，再交给用户审查。项目在云端与本地智能体之间同步一组文件。 |
@@ -587,6 +608,11 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 资源 | 厂商 | 亮点 |
 |:---------|:-------|:---------------|
+| [自托管 Claude Managed Agents](https://claude.com/resources/articles/self-hosted-claude-managed-agents) | Anthropic | 私有测试支持在自有云或本地部署整套服务。Harness、会话历史和凭据库都位于执行沙箱之外。 |
+| [编码智能体的外部沙箱](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/) | Prime Radiant | Simon Willison 和 Prime Radiant 把智能体进程留在宿主机，将命令送入独立的 Linux 沙箱执行。三种后端均为实验原型。 |
+| [让现有 harness 支持持久执行](https://vercel.com/blog/making-every-harness-durable) | Vercel | 用持久日志记录模型和工具调用的意图及结果，通过队列恢复中断的回合。已完成的结果会被复用，中断工具按明确规则决定是否重放。仅持久保存文件，还不足以提供这套恢复协议。 |
+| [企业 harness 的五个组成部分](https://www.langchain.com/blog/components-building-company-harness) | LangChain | 将工作入口、用户与服务身份、分范围的记忆、沙箱执行和定时运行联系起来。案例说明，共享智能体需要分别处理私信、公共频道和后台任务的访问权限。 |
+| [Cloudflare MCP 增量授权](https://developers.cloudflare.com/changelog/post/2026-10-19-cloudflare-mcp-step-up/) | Cloudflare | 从最小授权范围开始，在工具返回权限不足时再请求更多权限，已有授权会保留。客户端必须支持增量授权。 |
 | [Temporal Deep Agents 集成](https://docs.temporal.io/develop/python/integrations/deepagents)、[Workflow Pause](https://docs.temporal.io/encyclopedia/workflow/workflow-pause) | Temporal | [8 月 27 日月报](https://temporal.io/blog/durable-digest-august-2026)将两者列为预发布功能。集成把控制循环放进可重放的 Workflow，把模型调用放进 Activity；有真实 I/O 的工具和后端需要显式包装。暂停会停止新任务派发，在途 Activity 仍可能完成。 |
 | [Bedrock AgentCore Harness 正式可用](https://aws.amazon.com/blogs/machine-learning/amazon-bedrock-agentcore-harness-is-now-generally-available-go-from-idea-to-production-grade-agent-in-minutes/) | AWS | harness 不再是你自己写的一个循环，而变成了托管的配置对象：`CreateHarness` 和 `InvokeHarness` 声明模型、工具、skills、记忆策略和容器环境，底层封装七个原语（microVM Runtime、Memory、Gateway、沙箱 Browser、Code Interpreter、Identity token vault、Observability）。这给设计空间加了一个新坐标：loop、环境和工具边界到底归谁所有。 |
 | [AgentCore policy 与 Guardrails](https://aws.amazon.com/about-aws/whats-new/2026/06/amazon-bedrock-agentcore-policy-guardrails-generally-available/) | AWS | 强制执行发生在 gateway 边界，也就是 agent 代码之外，因此无论 agent 变得多自主都照样生效。这与"在环内做权限检查"是截然不同的架构选择。 |
@@ -606,6 +632,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 报告 | 它说明了什么 |
 |:--------|:----------------------|
+| [Beyond Maliciousness：技能的静态与运行时能力分析](https://arxiv.org/abs/2610.19264v1) | 2026 年 10 月 13 日的预印本结合两个市场的技能包、依赖和沙箱轨迹，检查工具声明与实际能力的差距。具有 shell 或凭据访问能力，不代表存在恶意意图。结论受运行覆盖范围和模型判定的限制。 |
+| [From Approval to Abuse](https://arxiv.org/abs/2610.22987v1) | 2026 年 10 月 16 日的预印本研究仓库内容如何诱导 Claude Code 和 Codex CLI 提出宽泛、可复用的允许规则。后续攻击以用户批准并保存规则为前提，权限提案本身也需要审查。 |
 | [APPA：面向实际 LLM Agent 的可恢复信息流控制](https://arxiv.org/abs/2607.24625v2) | 8 月 26 日修订版在工具执行前检查调用，并在返回数据进入上下文前再次检查。通过临时分支读取不可信数据，并限制分支可以返回的内容。 |
 | [Twin Agent：权限分离 Agent 的上下文残差压缩](https://arxiv.org/abs/2607.19595v1) | 将读取不可信内容和执行特权操作交给不同 agent，读取方仅向执行方发送简短提示。观察范围、执行权限和返回渠道因此成为三个需要分别设计的对象。 |
 | [MemSecBench：追踪 Agent 记忆投毒的持久化、后果与修复](https://arxiv.org/abs/2607.27080v1) | 分别检查恶意内容是否写入记忆、是否影响后续行动，以及能否在保留有效记忆的同时清除它。比较对象是 agent、记忆后端和模型的完整配置。 |
@@ -629,6 +657,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 资源 | 来源 | 它说明了什么 |
 |:---------|:-------|:--------------|
+| [FrontierHarness Eval v1.1](https://runta.com/blog/introducing-frontierharness-eval-v1-1/) | Runta / Baseten | 在固定的终端任务集上比较不同 harness 与模型组合的通过率、成本和运行时间。在这组测试中，成本与通过率之间的最佳取舍因模型而异。 |
+| [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) | arXiv 预印本，2026 年 10 月 6 日；10 月 10 日修订 | 用 23 项任务比较六种编码 harness 的安全控制，同时衡量正常任务效用和攻击效果。核心实验在测试环境中使用 GLM-5.2，并在相关设置中由 LLM 模拟权限审查。结果适用于所测配置和威胁模型。 |
 | [LoopArena](https://arxiv.org/abs/2608.28281) | arXiv | 固定执行者，比较决定任务如何推进的控制者，从而区分管理、停止决策与单步执行能力。论文所述任务切片带来的成本节省属于评测协议，不能解读成增加控制者就能降低生产成本。 |
 | [构建智能体环境与任务](https://www.langchain.com/blog/building-agent-environments-and-tasks)、[Tuned Evaluators](https://www.langchain.com/blog/introducing-langsmith-tuned-evaluators-starting-with-perceived-error) | LangChain | 将生产反馈接到可审查的任务规格、可执行环境和回归检查。Perceived Error 用于发现值得调查的案例，是用户体验的代理信号，不能直接判定任务成功或失败。 |
 | [DeltaSelect: Affordable A/B Testing for Coding Agents](https://arxiv.org/abs/2609.19607v1) | arXiv, 2026 年 9 月 17 日 | 为开发过程中反复进行的"基线对候选"比较选择一个小型固定任务集，而不是用于模型排名。任务按单次运行结果追踪全基准结果的可靠程度排序；任务集、校准和价格在第一次比较前冻结。基线必须在被修改的那个 harness 及其确切版本中重新运行。作者指出，尚未在同等成本下与随机选题比较，而且在小任务集上反复调优可能对其过拟合。 |
@@ -658,6 +688,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 论文 | 会议 | 相关性 |
 |:------|:------|:------|
+| [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXiv 预印本，2026 年 11 月 9 日 | Agency 在既有 harness 中加入优化层。预印本分析反复处理上下文和调用工具的开销，再在选定任务上测量成本与准确率。 |
+| [Learning Meta-Skills for Agent Harness Design in Test-Time AI4AI](https://arxiv.org/abs/2609.38143v2) | arXiv 预印本，2026 年 9 月 29 日；10 月 1 日修订 | 构建智能体从目标智能体的开发运行中学习执行支持的选择规则，再用固定技能库为未见任务构建 harness。实验在 Harness-Bench 和 NewtonBench 上与直接向目标智能体提供技能、不使用技能的构建方式比较，收益因目标模型和基准而异。 |
 | [Living-Harness Is an Interactive-Agent Evolver](https://arxiv.org/abs/2607.26598v2) | arXiv，8 月 11 日修订 | 在一次交互任务完成并评分后，更新供后续检索的程序性记忆和状态图。该图指导未来决策，不直接执行步骤；工具和基础上下文保持固定。 |
 | [Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v3) | 综述，8 月 29 日修订 | 按更新对象、发生时点和反馈来源组织持久变化，区分记忆、技能、工具、工作流、组件和上下文的变化，并梳理效果评价方式。 |
 | [What Does Multi-Harness RL Learn? Credit Assignment and Portability in Coding Agents](https://arxiv.org/abs/2609.04518v1) | arXiv，9 月 3 日 | 固定训练记录和预算，比较在每个任务与 harness 组合内计算相对收益，或跨 harness 计算相对收益。用未参与训练的 harness 检查迁移；该研究中，仅改变跨 harness 分组并未改善迁移表现。 |
@@ -748,7 +780,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 | [**RooCodeInc/Roo-Code**](https://github.com/RooCodeInc/Roo-Code) [![Star](https://img.shields.io/github/stars/RooCodeInc/Roo-Code.svg?style=social&label=Star)](https://github.com/RooCodeInc/Roo-Code) | 2024 年 | VS Code 多智能体开发团队，含 Architect/Coder/Reviewer 角色。 |
 | [**bytedance/trae-agent**](https://github.com/bytedance/trae-agent) [![Star](https://img.shields.io/github/stars/bytedance/trae-agent.svg?style=social&label=Star)](https://github.com/bytedance/trae-agent) | 2025 年 | 字节跳动模块化、面向 SWE-bench 的软件工程智能体。 |
 | [**github/copilot-cli**](https://github.com/github/copilot-cli) [![Star](https://img.shields.io/github/stars/github/copilot-cli.svg?style=social&label=Star)](https://github.com/github/copilot-cli) | 2026 年 | GitHub Copilot 正式发布的终端智能体 CLI，跨会话规划、构建、审查。 |
-| [**badlogic/pi-mono**](https://github.com/badlogic/pi-mono) [![Star](https://img.shields.io/github/stars/badlogic/pi-mono.svg?style=social&label=Star)](https://github.com/badlogic/pi-mono) | 2025 年 8 月 | monorepo 编码智能体工具包——统一 LLM API、TUI + web UI；OpenClaw 嵌入此处的 `pi-coding-agent` SDK。 |
+| [**earendil-works/pi**](https://github.com/earendil-works/pi) [![Star](https://img.shields.io/github/stars/earendil-works/pi.svg?style=social&label=Star)](https://github.com/earendil-works/pi) | 2025 年 8 月；2026 年 10 月发布 1.0 | 编码智能体工具包，提供模型 API、终端和网页界面。OpenClaw 嵌入其编码智能体 SDK。[Pi 1.0](https://earendil.com/posts/pi-1-0/) 加入 codemode 和延迟工具加载。独立的 [Pi Durable](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md) harness 仍处于实验阶段。 |
 | [**deepseek-ai/deepseek-harness**](https://github.com/deepseek-ai/deepseek-harness) [![Star](https://img.shields.io/github/stars/deepseek-ai/deepseek-harness.svg?style=social&label=Star)](https://github.com/deepseek-ai/deepseek-harness) | 2026 年 | DeepSeek 自家的 agent harness，处于开发者预览阶段，建在插件化架构（Cordis）之上，主打"一切皆插件"。可经 npm 或从源码运行；围绕它的生态已经出现第三方 awesome 列表和以它为后端的项目。一款来自主要模型实验室的第一方 harness，值得与上面的厂商 CLI 对照阅读。MIT。 |
 | [**zai-org/ZCode**](https://github.com/zai-org/ZCode) [![Star](https://img.shields.io/github/stars/zai-org/ZCode.svg?style=social&label=Star)](https://github.com/zai-org/ZCode) | 2026 年 9 月 | Z.ai 开源的 AI 编程工作台：桌面、浏览器和终端界面，构建在同一仓库中的 agent CLI 与运行时之上。Web 界面默认只监听本机地址，绑定其他地址时会生成访问令牌。插件是本地包，可添加 skills、自定义命令和 MCP 服务器。Apache-2.0。 |
 
@@ -790,10 +822,13 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 ### Skill 与 Harness 扩展
 
-| 仓库 | 推出时间 | 重点 |
+| 仓库 | 推出 / 更新时间 | 重点 |
 |:-----------|:-------|:------|
-| [**addyosmani/agent-skills**](https://github.com/addyosmani/agent-skills) [![Star](https://img.shields.io/github/stars/addyosmani/agent-skills.svg?style=social&label=Star)](https://github.com/addyosmani/agent-skills) | 2025 年 | 22 个生命周期 skill 配套斜杠命令（`/spec`、`/plan`、`/build`、`/test`、`/review`、`/ship`）。 |
-| [**obra/superpowers**](https://github.com/obra/superpowers) [![Star](https://img.shields.io/github/stars/obra/superpowers.svg?style=social&label=Star)](https://github.com/obra/superpowers) | 2025 年 | 跨 harness（Claude Code、OpenCode、Codex）的强制工作流 skill 框架。 |
+| [**anthropics/skills**](https://github.com/anthropics/skills) [![Star](https://img.shields.io/github/stars/anthropics/skills.svg?style=social&label=Star)](https://github.com/anthropics/skills) | 2026 年 10 月更新 | 官方技能集。[10 月 9 日的 claude-api 更新](https://github.com/anthropics/skills/commit/dbd4588f9e1033efb41dad4bef2f7947c8993d44)加入 Managed Agents 工作流模板和网络访问说明。Managed Agents 仍处于 beta 阶段。 |
+| [**google/adk-recipes**](https://github.com/google/adk-recipes) [![Star](https://img.shields.io/github/stars/google/adk-recipes.svg?style=social&label=Star)](https://github.com/google/adk-recipes) | 2026 年 10 月重组 | ADK 参考模式、可安装技能和可部署示例，配有清单、智能体说明、测试和 CI。Google 将这些内容定位为演示和起步示例，不提供正式产品支持，也不面向生产使用。见 [10 月 15 日的介绍](https://developers.googleblog.com/en/three-layers-one-repo-a-tour-of-googleadk-recipes/)。 |
+| [**cloudflare/skills**](https://github.com/cloudflare/skills) [![Star](https://img.shields.io/github/stars/cloudflare/skills.svg?style=social&label=Star)](https://github.com/cloudflare/skills) | 2026 年 10 月更新 | 面向 Workers、Agents SDK 和其他 Cloudflare 服务的官方技能。[Skills over MCP](https://developers.cloudflare.com/changelog/post/2026-10-10-cloudflare-mcp-skills/) 允许兼容客户端发现并读取技能文件。[10 月 15 日的更新](https://github.com/cloudflare/skills/commit/be9f5e1e940fcf8567ff723cc03b8a8448c4082f)加入 Gateway Workers 指南。 |
+| [**addyosmani/agent-skills**](https://github.com/addyosmani/agent-skills) [![Star](https://img.shields.io/github/stars/addyosmani/agent-skills.svg?style=social&label=Star)](https://github.com/addyosmani/agent-skills) | 2026 年 10 月更新 | 面向规划、TDD、审查和交付的工程技能。[0.6.13](https://github.com/addyosmani/agent-skills/releases/tag/0.6.13) 修复示例、触发条件、hook 状态和评测用例环境。客户端指南区分维护者实际测试过的集成与其他选项。 |
+| [**obra/superpowers**](https://github.com/obra/superpowers) [![Star](https://img.shields.io/github/stars/obra/superpowers.svg?style=social&label=Star)](https://github.com/obra/superpowers) | 2025 年；2026 年 10 月更新 | 面向编码智能体的工作流技能。[v7.0.1](https://github.com/obra/superpowers/releases/tag/v7.0.1) 要求 brainstorming 在提问前先读取项目上下文，并把长说明移入参考文件，让它们在压缩后仍可按需读取。 |
 | [**mattpocock/skills**](https://github.com/mattpocock/skills) [![Star](https://img.shields.io/github/stars/mattpocock/skills.svg?style=social&label=Star)](https://github.com/mattpocock/skills) | 2026 年 | 作者本人日常使用的 `.claude/skills` 技能集，面向真实工程——包含可组合的 TDD、diagnose、to-issues/to-prd 等技能；与具体模型无关，适用于 Claude Code、Codex 等编码智能体。 |
 | [**multica-ai/andrej-karpathy-skills**](https://github.com/multica-ai/andrej-karpathy-skills) [![Star](https://img.shields.io/github/stars/multica-ai/andrej-karpathy-skills.svg?style=social&label=Star)](https://github.com/multica-ai/andrej-karpathy-skills) | 2026 年 | 单个 CLAUDE.md，凝练 Andrej Karpathy 关于 LLM 编码的四条规则（先想后写、简洁优先、外科手术式改动、目标驱动执行）；可作为插件安装或按项目添加。 |
 | [**lsdefine/GenericAgent**](https://github.com/lsdefine/GenericAgent) [![Star](https://img.shields.io/github/stars/lsdefine/GenericAgent.svg?style=social&label=Star)](https://github.com/lsdefine/GenericAgent) | 2025 年 | 极简自演化自主智能体框架——9 个原子工具加约 100 行 ReAct 循环。 |

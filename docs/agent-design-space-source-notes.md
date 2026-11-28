@@ -2,13 +2,239 @@
 
 # Agent Systems Design Space: Source Notes
 
-Updated October 14, 2026.
+Updated November 27, 2026.
 
 These notes explain the mechanisms, implementation choices, and version-specific conditions behind the [resource catalog](../README.md) and [design guide](./build-your-own-agent.md). [中文版](./agent-design-space-source-notes_zh.md).
 
-Source notes from October 6 and September 15, 2026 follow the current section.
+Source notes from November 17, 2026, and earlier follow the current section.
 
 <a id="writing-conventions"></a>
+
+<a id="refresh-2026-11-27"></a>
+
+## Agent design sources: November 27, 2026
+
+These entries cover selected sources published or updated from October 27 to November 27, 2026.
+
+### Claude Code tools and approvals
+
+<a id="source-code-mode-2026-11"></a>
+
+**November 12:** [Code Mode](https://code.claude.com/docs/en/code-mode). The [release notes](https://code.claude.com/docs/en/changelog) list Code Mode as experimental and opt-in in v2.1.323. A script can call several tools and return selected results. In auto mode, the classifier reviews the script before it runs and cannot see values computed during execution. Tool-specific permission rules and `PreToolUse` hooks still apply to calls from the script.
+
+<a id="source-skills-over-mcp-2026-11"></a>
+
+**November 24:** [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more). In public beta, Claude and Claude Code can load skills on demand from servers that implement the Skills extension. The [Claude Code docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers) list supported setups and require v2.1.331 or later. In modes that offer version approval, changing the skill files invalidates that approval. The launch announcement lists Tasks and Elicitation as generally available on Pro, Max, and Ultra, with organization rollout underway. File Uploads was still forthcoming in that announcement.
+
+<a id="source-claude-ship-2026-11"></a>
+
+**November 23:** [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship). Claude Ship is available for GitHub repositories on eligible Claude Team and Enterprise plans. Code Review is generally available; PR Steward and Claude Approvals are in beta. The team sets repository rules for which changes can pass automatically and which need a person to sign off. Teams can observe decisions before making the approval check required. Branch rules still govern whether a PR can merge.
+
+### Engineering practice and runtime
+
+<a id="source-self-hosted-managed-agents-2026-11"></a>
+
+**November 12:** [Self-hosted Claude Managed Agents](https://claude.com/resources/articles/self-hosted-claude-managed-agents). In the private beta, customers operate the control plane, session database, and workers. Model requests go to the provider or gateway they choose. The sandbox runs code; the harness and session history live outside it. A proxy outside the sandbox adds credentials to supported API and MCP requests. Self-hosting the service does not imply that model inference also runs locally.
+
+<a id="source-external-sandboxes-2026-11"></a>
+
+**November 17:** [External sandboxes for coding agents](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/). The external sandbox design keeps the agent client on the host and sends commands to a separate Linux environment. Three prototypes share a protocol and let operators select mounted folders and permitted hosts. Writable mounts remain writable by sandboxed code. The authors say the prototypes have not been sufficiently audited for sensitive workloads.
+
+<a id="source-google-agent-architecture-2026-11"></a>
+
+**November 6:** [Choose your agentic AI architecture components](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components). The [November 6 release notes](https://docs.cloud.google.com/architecture/release-notes#November_06_2026) describe an update to the existing guide. The guide separates agent execution from model serving. It also places identity and traffic controls alongside choices about ADK workflows, tools, and skills. It is a Google Cloud design reference.
+
+<a id="source-openai-jagged-frontier-2026-11"></a>
+
+**November 18:** [Research acceleration: The jagged frontier](https://openai.com/index/research-acceleration-jagged-frontier/). For August 1 through October 18, OpenAI estimated 79% success without human intervention for monitoring training runs and 25% for writing inference and serving code. These estimates describe work selected and delegated by OpenAI researchers. Changes over time can reflect changes in task selection as well as changes in model capability.
+
+<a id="source-openai-async-input-2026-11"></a>
+
+**November 20:** [Time awareness and async input for personal agents](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents). The Agents API example gives a meeting briefing agent an async function for questions. The agent continues research while the application waits for a reply. The application can return the latest saved briefing at the cutoff if the user has not replied.
+
+### Harness evaluation and cost
+
+<a id="source-frontierharness-v1-1-2026-11"></a>
+
+**November 17:** [FrontierHarness Eval v1.1](https://runta.com/blog/introducing-frontierharness-eval-v1-1/). Runta's v1.1 launch reports 22 harness configurations, five models, and 62 pinned terminal tasks with four attempts per task. Each trial starts in a fresh runtime. The launch uses each harness's defaults at maximum reasoning effort and reports pass rate, cost, and runtime. These results apply to the tested configurations, tasks, and prices.
+
+<a id="source-agency-cost-2026-11"></a>
+
+**November 9:** [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122). The authors use real-world traces and selected benchmark tasks to study repeated context reads and tool-call costs. Agency lets them instrument and optimize existing harnesses without changing the model. The paper reports up to 35% lower end-to-end cost in its prototype experiments, with small accuracy losses reported alongside the savings.
+
+### Interviews and demos
+
+<a id="source-nadella-interview-2026-11"></a>
+
+**November 16:** [Satya Nadella on code verification](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes). Nadella describes verification as a constraint when code becomes cheap to generate. He discusses testing whether changes work and keeping the model, memory, and harness decoupled so each can change. The episode covers verification at 12:32 and ownership of the agent stack at 45:39. These are design views from an interview.
+
+<a id="source-thariq-interview-2026-11"></a>
+
+**November 25:** [Thariq Shihipar on decision models and human control](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/). The interview uses a fighting game prototype to show how a designer can change a parameter and try the result immediately. At 19:06, Shihipar discusses decision models that choose among actions the designer defines.
+
+<a id="refresh-2026-11-17"></a>
+
+## Agent design sources: November 17, 2026
+
+- **November 5 — [Async subagents](https://www.langchain.com/blog/agents-are-going-async):** Deep Agents exposes tools to start, inspect, update, cancel, and list background tasks. An update can interrupt a run or queue behind it. A result waits while the orchestrator is paused for approval.
+- **November 3 — [Browser tool evaluation](https://www.langchain.com/blog/how-we-optimized-browser-use-for-deep-agents):** LangChain compares seven toolsets on WebVoyager and evaluates further changes on other live-site benchmarks. Models, task sets, and graders differ across experiments; the reported numbers are not a general ranking.
+- **November 12 — [Portable skill packaging](https://github.blog/ai-and-ml/github-copilot/build-once-run-on-any-agent-a-practical-guide-to-agent-skills/):** The Data Forge example keeps skill files as source and generates client-specific plugin and agent files. Client packaging still needs to be maintained.
+- **November 3 — [Dependabot and APM](https://github.blog/changelog/2026-11-03-dependabot-version-updates-support-agent-package-manager/):** Dependabot opens version-update PRs for supported Git dependencies in `apm.yml` and regenerates `apm.lock.yaml` when present. GitHub explicitly excludes security updates from this integration.
+- **November 4 — [SkillSpector 2.13.4](https://github.com/NVIDIA/SkillSpector/releases/tag/v2.13.4):** The release improves bounded parsing and inspection of supported generated shell helpers and archived sources. Scan findings and incomplete coverage need review; scanning is not a safety guarantee.
+- **November 13 — [Kitesurf open source](https://blog.cloudflare.com/kitesurf-open-source/):** Cloudflare released its agent-oriented browser engine under Apache 2.0. It supports CDP and local use; deployment to Workers requires a paid plan. The engine is under active development.
+- **November 17 — [Proactive agents](https://www.langchain.com/blog/what-weve-learned-building-proactive-agents):** LangChain describes two internal agents, their triggers, and memory maintenance using user feedback and outcomes. This is an account of a particular deployment.
+
+<a id="refresh-2026-10-26"></a>
+
+## Agent design sources: October 26, 2026
+
+These entries cover resources published or materially updated from September 22 to October 26, 2026. Product details apply to the linked versions. Study results are author-reported and have not been independently reproduced.
+
+### Skills and extension access
+
+<a id="source-claude-api-dynamic-workflows-2026-10"></a>
+
+#### Claude API skill: choose a workflow for the job
+
+**October 9, 2026, skill update.** [Commit](https://github.com/anthropics/skills/commit/dbd4588f9e1033efb41dad4bef2f7947c8993d44)
+
+Anthropic updates the bundled `claude-api` skill with Managed Agents dynamic workflows and four task templates. The examples cover bug hunting, performance tuning, watchlists, and explainer videos. The skill distinguishes one checked deliverable from work split across many agents. Its networking guidance also separates allowed hosts from unrestricted sandbox access. This is guidance for Managed Agents, which remains in beta.
+
+<a id="source-adk-recipes"></a>
+
+#### ADK recipes: make examples discoverable and testable
+
+**October 15, 2026, official article.** [Article](https://developers.googleblog.com/en/three-layers-one-repo-a-tour-of-googleadk-recipes/) · [Repository](https://github.com/google/adk-recipes)
+
+Google reorganizes the former `adk-samples` repository into `core/`, `plugins/`, and `contrib/`. These hold reference patterns, installable skills, and deployable examples. The article describes manifests, `AGENTS.md`, runnable tests, and CI checks that help agents select and use a recipe. Repository inclusion does not guarantee an Agent Garden listing. Google provides the recipes as demonstrations and starting points. They are not officially supported products and are not intended for production use.
+
+<a id="source-cloudflare-skills-mcp"></a>
+
+#### Cloudflare: discover skill files through MCP
+
+**October 10 and 15, 2026, distribution update and skill addition.** [MCP announcement](https://developers.cloudflare.com/changelog/post/2026-10-10-cloudflare-mcp-skills/) · [Skill commit](https://github.com/cloudflare/skills/commit/be9f5e1e940fcf8567ff723cc03b8a8448c4082f)
+
+The Cloudflare API MCP server exposes skills through the Skills over MCP extension. Compatible clients use `skills/list` for discovery and `skill://<name>/<path>` to read files. This requires extension support in the client. The October 15 repository update adds `gateway-workers` for Gateway Forward policies. It directs the agent to current documentation and tests on the actual Gateway path.
+
+<a id="source-deepagents-skills-2026-10"></a>
+
+#### Deep Agents: load a skill and its tools together
+
+**October 5 and 7, 2026, versions 0.7.22 and 0.7.23.** [Article](https://www.langchain.com/blog/revamping-skills-in-deep-agents) · [Changelog](https://github.com/langchain-ai/deepagents/blob/main/libs/deepagents/CHANGELOG.md)
+
+Version 0.7.22 adds tools whose definitions enter context when the agent reads their skill. Version 0.7.23 adds `pinned_skills`, which loads named skill instructions before the next model call. This pins instructions in context, not a package version. Reload support predates these releases: the caller resets `skills_metadata` to `None`. It is an explicit refresh. Cache preservation when tools load depends on model support.
+
+<a id="source-superpowers-7-0-1"></a>
+
+#### Superpowers: keep workflow limits available after compaction
+
+**October 21, 2026, v7.0.1.** [Release](https://github.com/obra/superpowers/releases/tag/v7.0.1)
+
+The release changes brainstorming to inspect project context before asking questions. It also moves supporting instructions from long skills into reference files, which the agent reads at the relevant step. The maintainer links this change to instructions lost during Claude Code compaction. A skill-size check enforces the repository's limit.
+
+<a id="source-agent-skills-0-6-13"></a>
+
+#### Agent Skills: test triggers, examples, and host claims
+
+**October 13, 2026, 0.6.13.** [Release](https://github.com/addyosmani/agent-skills/releases/tag/0.6.13)
+
+Addy Osmani's collection fixes broken examples, TDD activation, hook state handling, and evaluation fixtures. Its host guides now distinguish integrations a maintainer has run from other documented options. The release also corrects claims that review commands spawn specialist personas. This makes skill activation, example correctness, and actual host behavior separate checks. Test results in the release notes come from the maintainers.
+
+### Runtime, identity, and recovery
+
+<a id="source-pi-durable"></a>
+
+#### Pi Durable: recover work with explicit replay rules
+
+**October 1, 2026, Pi 1.0 and Pi Durable announcement.** [Announcement](https://earendil.com/posts/pi-1-0/) · [Design account](https://earendil.com/posts/pi-durable/) · [Package documentation](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md)
+
+Pi 1.0 adds codemode and deferred tool loading. Pi Durable is a separate experimental harness for long-running applications. It stores task checkpoints and resumes interrupted work. Tool replay follows each tool's safety policy. A repeated submission can reuse its `requestId`, but an external write still needs its own idempotency or recovery mechanism. The experimental API can change without notice.
+
+<a id="source-vercel-durable-harness"></a>
+
+#### Vercel: persist call intent and outcome
+
+**October 19, 2026, engineering article.** [Article](https://vercel.com/blog/making-every-harness-durable)
+
+Vercel describes `durable-harness` adapters for existing coding harnesses. A durable log records intent before a model or tool call and records the result afterward. A queue restarts an interrupted turn from that log. Completed results are reused. Interrupted tools marked safe can run again. Other interrupted tools return an uncertain outcome for the model to check.
+
+Workspace persistence and call recovery remain separate concerns.
+
+<a id="source-company-harness"></a>
+
+#### Company harnesses: separate user and service identity
+
+**October 24, 2026, engineering article.** [Article](https://www.langchain.com/blog/components-building-company-harness)
+
+Harrison Chase and Caspar Broekhuizen describe five needs in LangChain's internal agents: work channels, identity, memory, sandboxed execution, and scheduled runs. Their examples distinguish acting for a user from using a service account. Some user-specific tools are available only in direct messages. Memory also has shared and user-specific scopes. These are implementation examples from one company's agents.
+
+### Tools and authority
+
+<a id="source-cloudflare-mcp-step-up"></a>
+
+#### Cloudflare MCP: add scopes when a task needs them
+
+**October 19, 2026, service update.** [Changelog](https://developers.cloudflare.com/changelog/post/2026-10-19-cloudflare-mcp-step-up/)
+
+Cloudflare's MCP server supports step-up authorization. The client can start with minimal scopes. A tool that needs another scope returns an `insufficient_scope` challenge, and a compatible client requests approval. Previously granted scopes remain available. This requires client support for step-up authorization. The design separates initial connection consent from later access needed by a task.
+
+<a id="source-skills-capability-profile"></a>
+
+#### Skill bundles: measure reachable capabilities
+
+**October 13, 2026, arXiv v1.** [Paper](https://arxiv.org/abs/2610.19264v1)
+
+Beyond Maliciousness profiles 6,309 listings from two skill marketplaces. It combines bundle analysis, dependency checks, and sandbox traces. The study finds gaps between declared tools and available capabilities. A capability such as shell access does not establish malicious intent. Threat judgments use models, and sandbox traces cover only exercised behavior. The results describe this corpus and scan, not every skill ecosystem.
+
+<a id="source-approval-rule-escalation"></a>
+
+#### Reusable approvals: inspect the rule being proposed
+
+**October 16, 2026, arXiv v1.** [Paper](https://arxiv.org/abs/2610.22987v1)
+
+From Approval to Abuse studies adversarial repository content that steers Claude Code and Codex CLI toward broad reusable allow-rules. The attacker controls repository content, not the harness policy. Later attacks depend on the user approving and saving the proposed rule. The study therefore concerns how untrusted context shapes a permission request and how that authority persists. Its experimental success rates are conditional on those assumptions.
+
+### Evaluation and maintenance
+
+<a id="source-harness-model-routing"></a>
+
+#### Model routing: compare cost and accepted work
+
+**October 1, 2026, engineering article.** [Article](https://www.langchain.com/blog/how-to-build-a-model-router-in-the-harness)
+
+LangChain builds an Open SWE router from observed task types and model tiers. The initial implementation selects one model per thread. In a 973-thread A/B test, the reported median cost fell by 64%. Merged-PR rates did not differ significantly. That result does not prove equal quality. Subagent routing and model changes during a thread remain future work in this account.
+
+<a id="source-openai-maintenance"></a>
+
+#### Software maintenance: keep evidence for each change
+
+**October 14, 2026, official developer article.** [Article](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family)
+
+OpenAI describes maintenance tasks checked against live configuration, telemetry, Git history, and review feedback. The examples preserve operational safeguards while removing stale code. A model comparison measures accepted findings and cost for the same task. Another example replays one prompt from the same repository snapshot to test an `AGENTS.md` change. The reported results come from one internal team's workflows.
+
+<a id="source-google-overnight-adk"></a>
+
+#### An overnight ADK run: separate proposals from shipped changes
+
+**October 13, 2026, official developer article.** [Article](https://developers.googleblog.com/en/optimizing-a-200000-line-python-codebase-overnight-with-gemini-4-argon/)
+
+Google describes an ADK optimization run with repository skills and a persistent goal. The agent produced six proposals, of which maintainers accepted two and rejected four. The account includes benchmarks, compatibility checks, and reasons for rejection. Both the instructions and goal configuration changed between rounds. The comparison therefore does not isolate the effect of skills.
+
+<a id="source-harnesssecurity-bench"></a>
+
+#### HarnessSecurity-Bench: measure attacks and legitimate work
+
+**October 6, 2026, arXiv v1; revised October 10, v2.** [Paper](https://arxiv.org/abs/2610.07639v2)
+
+The benchmark uses 23 tasks to compare nine controls across six coding harnesses. It scores task utility and attack effects separately. The core experiments use GLM-5.2 in Docker-based test environments. An LLM reviewer makes approval decisions in the relevant settings. Controls can block legitimate work, while other execution paths can leave attacks possible. Results apply to the tested settings and threat model.
+
+<a id="source-meta-skills-harness"></a>
+
+#### Meta-skills: turn feedback into task-specific support
+
+**September 29, 2026, arXiv v1; revised October 1, v2.** [Paper](https://arxiv.org/abs/2609.38143v2)
+
+A builder agent learns reusable support-selection rules from a target agent's development runs. It then uses a fixed skill bank to build harnesses for unseen tasks. The study compares this with no-skill construction and direct skill delivery to the target agent. Results cover Harness-Bench and NewtonBench with specific models and budgets. Gains vary across targets, and additional refinement does not always improve results.
 
 <a id="refresh-2026-10-14"></a>
 
