@@ -835,6 +835,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 | [**lsdefine/GenericAgent**](https://github.com/lsdefine/GenericAgent) [![Star](https://img.shields.io/github/stars/lsdefine/GenericAgent.svg?style=social&label=Star)](https://github.com/lsdefine/GenericAgent) | 2025 年 | 极简自演化自主智能体框架——9 个原子工具加约 100 行 ReAct 循环。 |
 | [**xyiqq/skilldoctor**](https://github.com/xyiqq/skilldoctor) [![Star](https://img.shields.io/github/stars/xyiqq/skilldoctor.svg?style=social&label=Star)](https://github.com/xyiqq/skilldoctor) | 2026 年 8 月 | 面向 Agent Skills 的 CI 质量闸：校验 SKILL.md 规范，审计提示注入风险与硬编码密钥，并检查在 Claude Code、Cursor、Codex 与 OpenCode 间的兼容性。是最早为技能生态构建的 lint 工具之一。MIT。 |
 | [**f-o-x11/deed-page-skill**](https://github.com/f-o-x11/deed-page-skill) [![Star](https://img.shields.io/github/stars/f-o-x11/deed-page-skill.svg?style=social&label=Star)](https://github.com/f-o-x11/deed-page-skill) | 2026 年 10 月 | [deed.page](https://deed.page) 的发布技能：让 Claude Code、Codex、Cursor 等编码智能体通过一次 HTTP 调用把生成的 HTML 文件或构建目录发布为公开 URL，并用首次发布返回的所有者令牌更新或删除。同时提供远程 MCP 服务器，见[文档](https://deed.page/docs)。MIT。 |
+| [**Frank-Masciopinto/ironheights**](https://github.com/Frank-Masciopinto/ironheights) [![Star](https://img.shields.io/github/stars/Frank-Masciopinto/ironheights.svg?style=social&label=Star)](https://github.com/Frank-Masciopinto/ironheights) | 2026 年 10 月 | 面向 Agent Skills 与 MCP 配置（Claude Code、Codex、Cursor、OpenClaw）的本地规则型安全扫描器：按提示注入、凭据外泄、远程指令加载与混淆载荷为每个技能评 A-F 级，提供 CLI（`npx ironheights scan`）、MCP 服务器与 GitHub Action，并以退出码用于 CI。规则仍处早期，扫描无结果并不代表技能安全。Apache-2.0。 |
 
 ### MCP 生态
 
