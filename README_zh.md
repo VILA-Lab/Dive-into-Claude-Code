@@ -820,7 +820,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 | [**MemPalace/mempalace**](https://github.com/MemPalace/mempalace) [![Star](https://img.shields.io/github/stars/MemPalace/mempalace.svg?style=social&label=Star)](https://github.com/MemPalace/mempalace) | 2026 年 | AI 智能体的本地优先记忆系统。 |
 | [**vshulcz/deja-vu**](https://github.com/vshulcz/deja-vu) [![Star](https://img.shields.io/github/stars/vshulcz/deja-vu.svg?style=social&label=Star)](https://github.com/vshulcz/deja-vu) | 2026 年 7 月 | 单个本地 Go 二进制里的跨 agent 记忆：索引 17 款代码智能体早已写到磁盘上的会话历史，用词法检索取回过往工作，不用 LLM 也不用嵌入服务。MIT。 |
 | [**pax-beehive/paxm**](https://github.com/pax-beehive/paxm) [![Star](https://img.shields.io/github/stars/pax-beehive/paxm.svg?style=social&label=Star)](https://github.com/pax-beehive/paxm) | 2026 年 7 月 | 与厂商无关的记忆适配器，把决策与约定带过 Codex、Claude Code、OpenCode、Pi 与 MCP agent。起步用本地 SQLite，可换成 Zep、Mem0 等后端而不被某一家锁定。Apache-2.0。 |
-| [**eggypi/miaomory**](https://github.com/eggypi/miaomory) [![Star](https://img.shields.io/github/stars/eggypi/miaomory.svg?style=social&label=Star)](https://github.com/eggypi/miaomory) | 2026 年 11 月，v0.1.8 | Codex 和 Claude Code 共用本机记忆库。用户发消息时，钩子记录原话。在另一个适配器里搜索某项偏好，就能根据返回的消息编号打开原文。Apache-2.0。 |
+| [**eggypi/miaomory**](https://github.com/eggypi/miaomory) [![Star](https://img.shields.io/github/stars/eggypi/miaomory.svg?style=social&label=Star)](https://github.com/eggypi/miaomory) | 2026 年 11 月 | Codex 和 Claude Code 共用的本地记忆库。[v0.1.8 演示](https://github.com/eggypi/miaomory/blob/7b08457769e598c5b80b7b8f2523dad6be8b94d9/examples/cross-host-recall.ipynb)中，Codex 的提示提交钩子记录用户偏好，Claude Code 适配器用关键词检索，再凭消息 ID 取回原文。Apache-2.0。 |
 
 ### Skill 与 Harness 扩展
 
