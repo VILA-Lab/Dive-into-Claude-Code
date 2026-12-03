@@ -4,13 +4,77 @@
 
 # 智能体系统设计空间：来源笔记
 
-更新日期：2026 年 11 月 27 日。
+更新日期：2026 年 12 月 3 日。
 
 本页说明[资源目录](../README_zh.md)和[设计指南](./build-your-own-agent_zh.md)所涉及的机制、实现选择及版本适用条件。[English version](./agent-design-space-source-notes.md)。
 
-2026 年 11 月 17 日及更早的来源笔记位于本节之后。
+前几轮来源笔记列在 12 月 3 日的条目之后。
 
 <a id="用语约定"></a>
+
+<a id="refresh-2026-12-03"></a>
+
+## 智能体设计来源：2026 年 12 月 3 日
+
+本轮覆盖 2026 年 11 月 13 日至 12 月 3 日。检索起点比上轮截止日提前两周，也补查了 11 月 27 日以前发表的工程文章。
+
+### Claude Code、Codex 与 Grok Build
+
+<a id="source-claude-code-releases-2026-12"></a>
+
+**11 月 30 日至 12 月 3 日。** Claude Code v2.1.333 的本地 `/code-review` 会读取默认分支根目录的 `REVIEW.md`。v2.1.334 会额外读取已提交改动所在目录及其上级目录中的审查指引。自动压缩选用按模型决定的 Auto 设置时，多数当前支持 100 万词元上下文的模型将逐步改用约 40 万词元的阈值。非交互运行和 SDK 调用也在此次更新范围内。v2.1.335 新增 `/claude-api harness-audit`，检查循环、子智能体、上下文管理和启动流程中针对旧模型写下的假设，并以差异形式提出修改。新增的 `Interrupt` 钩子报告中断来源，包括用户、其他会话和系统。 [v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333) · [v2.1.334](https://github.com/anthropics/claude-code/releases/tag/v2.1.334) · [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335)
+
+<a id="source-claude-projects-2026-12"></a>
+
+**11 月 30 日。** Team 和 Enterprise 版开放测试。协调会话启动并行线程，各线程继承项目指令。云端线程还能读取项目记忆，并在用户关闭电脑后继续工作。本地线程通过 Remote Control 使用宿主的工具和权限。是否可用取决于组织设置。符合条件的 Team 组织从 12 月 9 日起逐步默认启用，所有者可选择保持关闭。Enterprise 由组织所有者主动开启。新项目归创建者个人所有。 [公告](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise#what-admins-control) · [本地线程要求](https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer)
+
+<a id="source-grok-build-2026-12"></a>
+
+**11 月 30 日。** Cursor 更名为 Grok Build。重写的 Agents Window 已开放测试，终端界面采用 Cursor 的 harness。`/import-claude` 可导入权限和钩子等设置，`/resume-claude` 和 `/resume-codex` 可在 Grok Build 中接续会话。用户用手机操控笔记本电脑上的会话时，命令、编辑和测试仍在笔记本电脑上执行。公告把工作应用中从 `@Cursor` 切换至 `@Build` 的日期定为 12 月 7 日。 [公告](https://grok.com/news/cursor-is-now-grok-build)
+
+<a id="source-codex-hook-failure-2026-12"></a>
+
+**12 月 2 日。** Codex CLI 0.173.0 支持为适用的同步命令和 MCP 钩子处理器设置 `onFailure: block`，默认是 `continue`。设为 `block` 后，`PreToolUse` 检查失败会阻止工具执行，`PostToolUse` 检查失败会扣下已执行工具的返回结果。重新加载配置、登录或退出登录时，正在运行的线程也会更新审批要求和 Guardian 策略。 [发布说明](https://github.com/openai/codex/releases/tag/rust-v0.173.0) · [钩子实现说明](https://github.com/openai/codex/pull/62831)
+
+<a id="source-codex-cloud-verification-2026-12"></a>
+
+**12 月 1 日演示。** 有 Browser Use 权限的 Codex Cloud 任务可以检查在云环境中运行的应用。如果任务支持 Computer Use 并显示 Desktop 面板，用户可以旁观或接管操作。私有 HTTPS 预览让用户访问指定的应用端口。要做可重复的回归测试，也可以在同一云环境配置应用和浏览器依赖后，无界面运行 Playwright。 [官方演示](https://www.youtube.com/watch?v=LmvFi7__9fc) · [浏览器文档](https://learn.chatgpt.com/docs/browser#inspect-a-web-app-in-codex-cloud) · [预览设置](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh)
+
+### 策略、验证与技能打包
+
+<a id="source-aws-greenlight-2026-12"></a>
+
+**12 月 1 日，预览版。** AWS Greenlight 根据流程文档和工具调用记录起草 Dogwood 策略。管理员可以先重放调用记录，并依据列明的假设验证策略属性，再批准部署。获批策略由 AgentCore Gateway 或 Strands Box 在智能体 harness 之外执行。规则可以要求同一会话先完成特定审批调用。网关透传的 HTTP 目标需要单独配置策略。 [公告](https://www.aboutamazon.com/news/aws/aws-greenlight-automated-reasoning-ai-agents) · [策略适用范围](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html)
+
+<a id="source-copilot-review-2026-12"></a>
+
+**11 月 30 日。** GitHub 介绍了多个独立审查智能体的协作方式。Lite 对发现去重后按票数筛选。Balanced 和 Max 由另一个智能体阅读相关代码，核查并合并结果。提高投票门槛可能漏掉真实问题。另设复核智能体会增加成本和用时。文中的精确率、召回率和成本来自 ReviewBench 和 GitHub 对这些档位的实验。 [工程文章](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#cohesive-reviews)
+
+<a id="source-anthropic-rust-verification-2026-12"></a>
+
+**11 月 25 日。** Anthropic 迁移 Messages API 时，以 Python 版本作为 Rust 版本的参照。两套实现复用同一份模型输出，从而逐一比较推理前后的处理阶段。沙箱收到差异指纹，例如差异从何处开始、两边输出各有多长。智能体据此构造合成用例，在沙箱里测试修复。PR 经人工审查后，再用生产镜像流量核验一次。 [验证流程](https://www.anthropic.com/research/migrating-api-to-rust#verification-loops)
+
+<a id="source-ramp-testing-2026-12"></a>
+
+**12 月 1 日。** Ramp 的 Testo 读取 PR 描述和差异，在预发布环境测试受影响的行为，并返回截图或视频。测试计划随 PR 使用一次。已有的静态检查、单元测试和端到端回归仍由固定的测试流程负责。 [Ramp 工程团队访谈](https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation#%C2%A7throwaway-ai-generated-tests)
+
+<a id="source-antigravity-verification-2026-12"></a>
+
+**11 月 30 日。** Antigravity 负责人 Varun Mohan 建议准备快速且确定的测试、能指明问题的编译和 lint 输出，以及独立的测试环境。他还介绍了在任务进行中重新分配模型的编排器。较大的任务可用 `/swarm` 把执行智能体分到独立工作区，让验证智能体检查改动并运行测试。 [Google 访谈](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/)
+
+<a id="source-osmani-portable-skills-2026-12"></a>
+
+**11 月 24 日。** Addy Osmani 的 Agent Skills 0.6.18 给引用共享清单的技能各附一份生成副本，放在 `references/shared/`。单独安装技能也能拿到引用的文件，Windows 用户同样适用。CI 检查副本与源文件是否一致。 [发布说明](https://github.com/addyosmani/agent-skills/releases/tag/0.6.18)
+
+### Harness 与技能评测
+
+<a id="source-freehand-2026-12"></a>
+
+**12 月 1 日，arXiv v1。** Freehand 给模型一个可为每条命令设置超时的 shell、一份可编辑的工作记录，以及每轮的上下文用量、成本和用时反馈。作者在 11 组前沿模型的配对实验中报告，相对官方 harness，按组平均得分高 5.1 个百分点，每项任务的平均成本低 49%。Terminal-Bench 4 上的三款较低档模型使用官方 harness 时得分更高。论文在隔离环境中使用受限凭据做实验。公开 alpha 版的 shell 使用调用者的权限，运行隔离由部署方提供。 [论文与实验结果](https://arxiv.org/html/2612.02442v1#S4) · [实现](https://github.com/microsoft/FreeHand#security)
+
+<a id="source-skill-uptake-2026-12"></a>
+
+**12 月 1 日，arXiv v1。** 研究在同一个基于 OpenHands SDK 的 harness 中，用四款模型做 87 道 SkillsBench v1.1 任务。每组模型、任务与条件各独立运行三次。挂载与任务匹配的技能包并给出通用提示后，348 组模型与任务组合按多数投票计算的通过率从 32.2% 升至 42.0%。有技能时，按三次运行的技能使用阶段取中位数，43.4% 的组合达到论文定义的「读取 `SKILL.md`」阶段或更高。另一组对照显示，明确要求读取技能比仅挂载技能包的通过率高 18.4 个百分点。 [实验设计与结果](https://arxiv.org/html/2612.01715v1)
 
 <a id="refresh-2026-11-27"></a>
 

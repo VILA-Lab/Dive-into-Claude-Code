@@ -6,7 +6,7 @@
 
 每个生产级编码智能体都要回答同样的几个设计问题。Claude Code 给出的是其中一套答案。本指南介绍这些选择如何组合，以及你需要什么证据来判断它们是否适合自己的系统。
 
-**阅读范围：** 本文的 Claude Code 架构示例以 v2.1.88 源码快照为准，详见[架构分析](architecture_zh.md)。后续版本和其他系统在[来源笔记](agent-design-space-source-notes_zh.md#refresh-2026-11-27)中单列。
+**阅读范围：** 本文的 Claude Code 架构示例以 v2.1.88 源码快照为准，详见[架构分析](architecture_zh.md)。后续版本和其他系统在[来源笔记](agent-design-space-source-notes_zh.md#refresh-2026-12-03)中单列。
 
 ---
 
@@ -64,6 +64,10 @@
 **同时测试攻击与正常工作。** [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) 在选定的 harness 配置下同时衡量这两类结果。一项控制可能阻碍正常工作，同时仍留下其他攻击路径。测试应使用准备投入使用的模型、设置、工具和环境。
 
 **用实际参数检查每次工具调用。** 脚本可能在初次审查之后才计算出路径或目标。应在调用发生时检查工具权限并运行对应钩子。[Claude Code 的 Code Mode](agent-design-space-source-notes_zh.md#source-code-mode-2026-11)展示了脚本审查与逐调用检查的区别。
+
+**为必需的钩子设定失败策略。** 调用前检查失败可以阻止工具执行，调用后检查失败时，工具动作可能已经发生，系统可以扣下结果。要另行规定如何确认或处理该动作的副作用。[Codex CLI 0.173.0](agent-design-space-source-notes_zh.md#source-codex-hook-failure-2026-12)区分了这两个检查点。
+
+**在动作执行的边界落实规则。** 如果一次审批约束的是一组有先后顺序的调用，就在网关或沙箱中记录并核查审批状态。测试经过审批的调用序列，也测试跳过审批的序列。[AWS Greenlight](agent-design-space-source-notes_zh.md#source-aws-greenlight-2026-12)展示了怎样在 harness 之外执行会话级策略。
 
 **将凭据留在代码沙箱之外。** 限制沙箱能挂载的目录和网络访问范围。把会话历史和凭据留在沙箱之外。如果支持代理认证，让代理只为获准的请求附加凭据。可以对照[自托管 Managed Agents](agent-design-space-source-notes_zh.md#source-self-hosted-managed-agents-2026-11)与[外部沙箱原型](agent-design-space-source-notes_zh.md#source-external-sandboxes-2026-11)。
 
@@ -248,6 +252,8 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 这些设计决策会在接受工作、恢复任务和复用经验时汇合。扩大循环的自主范围之前，应先明确这些检查。
 
 即使智能体报告成功，独立检查也应能拒绝不合格的补丁。是否接受或合并改动，由仓库策略决定。[Claude Ship](agent-design-space-source-notes_zh.md#source-claude-ship-2026-11)提供了把审查、修复与审批分开的例子。[Nadella 的访谈](agent-design-space-source-notes_zh.md#source-nadella-interview-2026-11)讨论了为什么要单独设计验证流程。
+
+**让智能体快速自查，发布时再独立验收。** 迁移时可以让两个版本处理同一份模型响应，并比较各阶段的输出。让智能体先在隔离环境复现差异，修复经审查后，再用有代表性的流量核验。[Anthropic 的 Rust 迁移](agent-design-space-source-notes_zh.md#source-anthropic-rust-verification-2026-12)采用了这套流程。[Ramp](agent-design-space-source-notes_zh.md#source-ramp-testing-2026-12)则在长期维护的回归测试之外，为各 PR 单独做临时测试。
 
 | 状态转变 | 需要的证据 |
 |:-----------|:--------------------|

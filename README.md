@@ -74,7 +74,7 @@
 
 `1,884 files` ·  `~512K lines` ·  `v2.1.88` ·  `7 safety layers` ·  `5 context-management stages` ·  `up to 54 tools` ·  `27 hook events` ·  `4 extension mechanisms` ·  `7 permission modes`
 
-The architecture sections describe **Claude Code v2.1.88**. The [November 27 source notes](./docs/agent-design-space-source-notes.md#refresh-2026-11-27) cover Code Mode, Skills over MCP, Claude Ship, and recent work on harness design and evaluation. The previous release roundup for Claude Code and Codex ends on **October 14, 2026**.
+The architecture sections describe **Claude Code v2.1.88**. The [December 3 source notes](./docs/agent-design-space-source-notes.md#refresh-2026-12-03) cover recent release changes, engineering practice, and harness evaluations.
 
 The main PDF link opens [arXiv v3, dated October 10, 2026](https://arxiv.org/abs/2604.14228v3). Version 3 redraws the layered architecture (Figure 3) and the context figure (Figure 6). It also clarifies resume behavior and the earlier pre-trust window. [arXiv v2](https://arxiv.org/abs/2604.14228v2) and the [April 2026 repository PDF](./paper/Dive_into_Claude_Code.pdf) remain available as archives.
 
@@ -427,6 +427,8 @@ Primary sources referenced throughout the paper — Anthropic's own engineering 
 
 | Document | Topic |
 |:---------|:------|
+| [Claude Code v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333), [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335) | Local `/code-review` reads the root `REVIEW.md` from the default branch. `/claude-api harness-audit` looks for harness code tuned for older models and proposes changes as a diff. The `Interrupt` hook reports the source of a turn interruption. |
+| [Claude Projects beta](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise) | A coordinator starts parallel threads that inherit project instructions. Cloud threads can use project memory and keep running after the laptop closes. Each member has their own projects. Eligible Team organizations start getting access by default December 9. Enterprise owners can opt in. |
 | [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323 introduced this opt-in experiment. A JavaScript script can group tool calls and return only selected output. Tool permissions and hooks still apply. |
 | [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) | Compatible servers provide skills alongside tools. Clients load skills on demand, and servers can update them. Skills are in public beta; the announcement lists file uploads as forthcoming. |
 | [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) | Separates PR review, fixes, and policy-based approval on GitHub. PR Steward and Claude Approvals are in beta. Existing branch protection and required checks still apply. |
@@ -504,6 +506,9 @@ External resources that complement this paper's design-space analysis — concep
 
 | Article | What Makes It Valuable |
 |:--------|:----------------------|
+| [How Ramp tests agent-written changes](https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation) | Ramp's Testo derives a plan from the PR description and diff, runs exploratory checks in staging, and reports failures with screenshots or video. These per-PR checks sit alongside the maintained regression suite. |
+| [Varun Mohan on verifiable codebases](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/) | Antigravity's lead describes giving agents fast, deterministic tests, actionable compiler and lint output, and isolated test environments. In Antigravity's `/swarm`, workers use separate workspaces. Verifier agents run tests and review their diffs. |
+| [Migrating the Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust) | Anthropic replays one model response through the old and new implementations and compares checkpoints. Agents reproduce differences in a sandbox using mismatch fingerprints. Reviewed fixes face a second check against shadow traffic. |
 | [Satya Nadella on code verification](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes) | In conversation with Gergely Orosz, Nadella argues for verifying code independently and keeping the harness, memory, and model replaceable. |
 | [Thariq Shihipar on decision models and human control](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/) | Shows a game prototype with parameters a designer can edit directly. Discusses using a model to choose among actions the designer defines. |
 | [Marco Kotrotsos — "Claude Code Internals" (15-part series)](https://kotrotsos.medium.com/claude-code-internals-part-1-high-level-architecture-9881c68c799f) | Most systematic pre-leak analysis. Architecture, agent loop, permissions, sub-agents, MCP, telemetry. |
@@ -542,10 +547,13 @@ External resources that complement this paper's design-space analysis — concep
 
 ### Cross-Vendor Code-Agent Engineering
 
-Official engineering posts from other vendors building code agents — useful for seeing how the same design questions are answered outside Claude Code.
+Release notes, product announcements, and engineering articles from teams building coding agents.
 
 | Resource | Vendor | What's Notable |
 |:---------|:-------|:---------------|
+| [Codex CLI 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) | OpenAI | Supported synchronous command and MCP `PreToolUse` hooks can set `onFailure: block` to prevent tool execution when a check fails. Running threads also pick up new approval requirements after a config reload or a change in sign-in state. |
+| [Inside Copilot code review](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) | GitHub | Review agents look for issues independently. Lite merges duplicates and applies a minimum vote count. Balanced and Max use another agent to check findings against the surrounding code. |
+| [Cursor becomes Grok Build](https://grok.com/news/cursor-is-now-grok-build) | SpaceXSI | The rebuilt Agents Window is in open beta. The terminal UI uses Cursor's harness and can resume Claude Code or Codex sessions. Steering a laptop session from mobile leaves commands and tests running on the laptop. |
 | [Choose your agentic AI architecture components](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components) | Google Cloud | Separates decisions about agent and model runtimes, tools, memory, and governance. The November update expands guidance for ADK workflows, skills, and controls. |
 | [Research acceleration: The jagged frontier](https://openai.com/index/research-acceleration-jagged-frontier/) | OpenAI | OpenAI estimates that agents succeeded without intervention more often at monitoring training runs than at writing inference and serving code. Task selection also changed over time. |
 | [Time awareness and async input for personal agents](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents) | OpenAI | In this Agents API example, the agent continues research while the user considers a question. The app can deliver a saved briefing at the deadline if the user has not replied. |
@@ -608,6 +616,7 @@ Where and how agent actions actually execute: sandboxes, managed runtimes, contr
 
 | Resource | Vendor | What's Notable |
 |:---------|:-------|:---------------|
+| [AWS Greenlight for Agents](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) | AWS | In preview, Greenlight drafts Dogwood policies from procedures and tool traces. Operators review and test them, then deploy them to AgentCore Gateway or Strands Box. Policies can check earlier calls in the same session. |
 | [Self-hosted Claude Managed Agents](https://claude.com/resources/articles/self-hosted-claude-managed-agents) | Anthropic | Private beta for running the service in your cloud or on premises. The harness, session history, and credential vault stay outside the execution sandbox. |
 | [External sandboxes for coding agents](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/) | Prime Radiant | Simon Willison and Prime Radiant keep the agent process on the host and run its commands in a separate Linux sandbox. Their three backends are experimental prototypes. |
 | [Making every harness durable](https://vercel.com/blog/making-every-harness-durable) | Vercel | Records model and tool call intent and outcomes in a durable log. A queue resumes interrupted turns. Completed results are reused, while interrupted tools follow explicit replay rules. Persistent files alone do not supply this recovery protocol. |
@@ -688,6 +697,8 @@ Benchmarks for coding agents, and the growing body of work auditing whether thos
 
 | Paper | Venue | Relevance |
 |:------|:------|:----------|
+| [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/abs/2612.02442v1) | arXiv preprint, December 1, 2026 | Gives the model a shell, a working transcript it can edit, and per-turn resource feedback. In 11 paired frontier settings, the authors report higher scores and lower costs than first-party harnesses. The first-party harnesses scored higher with the lower-tier models tested on Terminal-Bench 4. |
+| [From Availability to Utility: Auditing Skill Uptake and Conversion in LLM Agents](https://arxiv.org/abs/2612.01715v1) | arXiv preprint, December 1, 2026 | Tests matched skills on 87 SkillsBench tasks with four models in one OpenHands SDK harness. Traces separate finding and reading `SKILL.md` from producing an output that passes the verifier. An explicit instruction to read the skill helped in this setup. |
 | [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXiv preprint, November 9, 2026 | Agency inserts an optimization layer into existing harnesses. The preprint profiles repeated context processing and tool calls, then measures cost and accuracy on selected tasks. |
 | [Learning Meta-Skills for Agent Harness Design in Test-Time AI4AI](https://arxiv.org/abs/2609.38143v2) | arXiv preprint, September 29; revised October 1, 2026 | A builder agent learns support-selection rules from a target agent's development runs. It then builds harnesses for unseen tasks using a fixed skill bank. Tests on Harness-Bench and NewtonBench compare this with direct skill delivery to the target agent and no-skill construction. Gains vary by target model and benchmark. |
 | [Living-Harness Is an Interactive-Agent Evolver](https://arxiv.org/abs/2607.26598v2) | arXiv, August 11 revision | After an episode is scored, updates procedural memory and a state graph for later retrieval. The graph guides future decisions; it does not directly execute them. Tools and base context remain fixed. |

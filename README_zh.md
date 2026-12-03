@@ -74,7 +74,7 @@
 
 `1,884 个文件` · `约 51.2 万行` · `v2.1.88` · `7 个安全层` · `5 个上下文管理阶段` · `最多 54 个工具` · `27 个钩子事件` · `4 种扩展机制` · `7 种权限模式`
 
-架构部分分析的是 **Claude Code v2.1.88**。[11 月 27 日的来源笔记](./docs/agent-design-space-source-notes_zh.md#refresh-2026-11-27)收录了 Code Mode、Skills over MCP、Claude Ship，以及近期的 harness 设计和评测资料。上一轮 Claude Code 与 Codex 发布动态汇总截至 **2026 年 10 月 14 日**。
+架构部分分析的是 **Claude Code v2.1.88**。[12 月 3 日的来源笔记](./docs/agent-design-space-source-notes_zh.md#refresh-2026-12-03)整理了近期产品更新、团队工程实践和 harness 评测。
 
 顶部 PDF 链接指向 [2026 年 10 月 10 日的 arXiv v3](https://arxiv.org/abs/2604.14228v3)。v3 重画了分层架构图（图 3）和上下文构建图（图 6），并澄清了会话恢复和早期版本的预信任窗口行为。[arXiv v2](https://arxiv.org/abs/2604.14228v2) 和[仓库中的 2026 年 4 月 PDF](./paper/Dive_into_Claude_Code.pdf)保留为历史版本。
 
@@ -427,6 +427,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 文档 | 主题 |
 |:---------|:------|
+| [Claude Code v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333), [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335) | 本地 `/code-review` 读取默认分支根目录的 `REVIEW.md`。`/claude-api harness-audit` 检查为旧模型编写的 harness 逻辑，并以 diff 形式给出修改建议。`Interrupt` 钩子报告轮次中断的来源。 |
+| [Claude Projects 测试版](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise) | 协调会话启动并行线程，各线程继承项目指令。云端线程可以使用项目记忆，电脑合盖后也能继续运行。新项目由各成员分别使用。符合条件的 Team 组织从 12 月 9 日起逐步默认启用。Enterprise 由组织所有者选择开启。 |
 | [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323 加入这项实验功能，需主动开启。JavaScript 可以组合多次工具调用，并选择哪些输出返回给模型。工具的权限规则和钩子仍然适用。 |
 | [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) | 兼容的服务器可以同时提供工具和技能。客户端按需加载技能，服务器可以更新内容。技能分发处于公开测试阶段，公告称文件上传将在之后推出。 |
 | [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) | 在 GitHub 上将 PR 审查、修复和按策略审批分开。PR Steward 和 Claude Approvals 处于测试阶段，现有分支保护和必需检查仍然适用。 |
@@ -504,6 +506,9 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 文章 | 它的价值所在 |
 |:--------|:---------------------|
+| [Ramp 如何测试智能体编写的改动](https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation) | Ramp 的 Testo 根据 PR 描述和差异制订测试计划，在预发布环境里做探索性测试，用截图或视频记录问题。针对各 PR 的临时测试与长期维护的回归测试并行使用。 |
+| [Varun Mohan 谈怎样让代码库便于验证](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/) | Antigravity 负责人建议给智能体提供快速且确定的测试、便于定位问题的编译和 lint 输出，以及隔离的测试环境。Antigravity 的 `/swarm` 让执行智能体在独立工作区修改代码，由验证智能体运行测试并检查 diff。 |
+| [Anthropic 的 Messages API Rust 迁移](https://www.anthropic.com/research/migrating-api-to-rust) | Anthropic 在新旧实现中复用同一份模型响应，逐阶段比较结果。智能体凭差异指纹在沙箱中复现问题。修复经人工审查后，再用镜像流量核验。 |
 | [Satya Nadella 谈代码验证](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes) | Nadella 与 Gergely Orosz 讨论了如何独立验证代码，以及为什么要让 harness、记忆和模型可以各自替换。 |
 | [Thariq Shihipar 谈决策模型与人工控制](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/) | 通过游戏原型展示设计者如何直接调整参数，并讨论让模型从设计者预先定义的动作中选择。 |
 | [Marco Kotrotsos — "Claude Code Internals"（15 部分系列）](https://kotrotsos.medium.com/claude-code-internals-part-1-high-level-architecture-9881c68c799f) | 源码泄露前最系统的分析。架构、智能体循环、权限、子智能体、MCP、遥测。 |
@@ -542,10 +547,13 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 ### 跨厂商代码智能体工程
 
-其他正在构建代码智能体的厂商的官方工程博客——有助于了解 Claude Code 之外的厂商如何回答同样的设计问题。
+其他编码智能体团队的发布说明、产品公告和工程文章。
 
 | 资源 | 厂商 | 亮点 |
 |:---------|:-------|:---------------|
+| [Codex CLI 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) | OpenAI | 受支持的同步命令及 MCP `PreToolUse` 钩子可以设为 `onFailure: block`，检查失败时阻止工具执行。重新加载配置或改变登录状态时，正在运行的线程也会接收新的审批要求。 |
+| [GitHub Copilot 代码审查的内部设计](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) | GitHub | 多个审查智能体独立找问题。Lite 合并重复意见，再按最低票数筛选。Balanced 和 Max 由另一个智能体查看相关代码，核实审查意见。 |
+| [Cursor 更名为 Grok Build](https://grok.com/news/cursor-is-now-grok-build) | SpaceXSI | 重写的 Agents Window 已开放测试。终端界面采用 Cursor 的 harness，可接续 Claude Code 或 Codex 会话。用户可用手机操控笔记本电脑上的会话，命令和测试仍在笔记本电脑上运行。 |
 | [Google Cloud 智能体架构组件选型](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components) | Google Cloud | 分别说明如何选择智能体运行时、模型运行时、工具、记忆和治理措施。11 月更新补充了 ADK 工作流、技能和治理方面的说明。 |
 | [OpenAI 内部研发复盘](https://openai.com/index/research-acceleration-jagged-frontier/) | OpenAI | 据 OpenAI 估计，智能体无需人工介入就能完成的任务，在监控训练运行中所占的比例，高于编写推理与模型服务代码的对应比例。研究人员委派的任务也会随时间变化。 |
 | [个人智能体的时间感知与异步输入](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents) | OpenAI | 在这个 Agents API 示例中，智能体等回复时可以继续查资料。到交付时间还未收到回复，应用可以交付已保存的简报。 |
@@ -608,6 +616,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 资源 | 厂商 | 亮点 |
 |:---------|:-------|:---------------|
+| [AWS Greenlight for Agents](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) | AWS | 预览版可依据流程文档与工具调用记录起草 Dogwood 策略。管理员核查、测试后，可部署到 AgentCore Gateway 或 Strands Box。策略可以检查同一会话中此前发生的调用。 |
 | [自托管 Claude Managed Agents](https://claude.com/resources/articles/self-hosted-claude-managed-agents) | Anthropic | 私有测试支持在自有云或本地部署整套服务。Harness、会话历史和凭据库都位于执行沙箱之外。 |
 | [编码智能体的外部沙箱](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/) | Prime Radiant | Simon Willison 和 Prime Radiant 把智能体进程留在宿主机，将命令送入独立的 Linux 沙箱执行。三种后端均为实验原型。 |
 | [让现有 harness 支持持久执行](https://vercel.com/blog/making-every-harness-durable) | Vercel | 用持久日志记录模型和工具调用的意图及结果，通过队列恢复中断的回合。已完成的结果会被复用，中断工具按明确规则决定是否重放。仅持久保存文件，还不足以提供这套恢复协议。 |
@@ -688,6 +697,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 论文 | 会议 | 相关性 |
 |:------|:------|:------|
+| [Freehand：将部分控制交给模型](https://arxiv.org/abs/2612.02442v1) | arXiv 预印本，2026 年 12 月 1 日 | 给模型一个 shell、一份可编辑的工作记录，以及每轮的资源用量反馈。作者在 11 组前沿模型的配对实验中报告了更高的得分和更低的成本。在 Terminal-Bench 4 测试的较低档模型上，官方 harness 得分更高。 |
+| [From Availability to Utility：追踪技能从发现到使用](https://arxiv.org/abs/2612.01715v1) | arXiv 预印本，2026 年 12 月 1 日 | 在同一个基于 OpenHands SDK 的 harness 中，用四个模型测试 87 道 SkillsBench 任务及配套技能。研究用执行记录区分发现、读取 `SKILL.md` 与产出通过检查的结果。在这套实验中，明确要求阅读技能有帮助。 |
 | [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXiv 预印本，2026 年 11 月 9 日 | Agency 在既有 harness 中加入优化层。预印本分析反复处理上下文和调用工具的开销，再在选定任务上测量成本与准确率。 |
 | [Learning Meta-Skills for Agent Harness Design in Test-Time AI4AI](https://arxiv.org/abs/2609.38143v2) | arXiv 预印本，2026 年 9 月 29 日；10 月 1 日修订 | 构建智能体从目标智能体的开发运行中学习执行支持的选择规则，再用固定技能库为未见任务构建 harness。实验在 Harness-Bench 和 NewtonBench 上与直接向目标智能体提供技能、不使用技能的构建方式比较，收益因目标模型和基准而异。 |
 | [Living-Harness Is an Interactive-Agent Evolver](https://arxiv.org/abs/2607.26598v2) | arXiv，8 月 11 日修订 | 在一次交互任务完成并评分后，更新供后续检索的程序性记忆和状态图。该图指导未来决策，不直接执行步骤；工具和基础上下文保持固定。 |

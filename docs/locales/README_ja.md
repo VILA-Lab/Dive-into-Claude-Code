@@ -82,7 +82,7 @@
 
 `1,884ファイル` ·  `約51万2,000行` ·  `v2.1.88` ·  `7層の安全対策` ·  `5段階のコンテキスト管理` ·  `最大54のツール` ·  `27のフックイベント` ·  `4つの拡張機構` ·  `7つの権限モード`
 
-アーキテクチャの各節では **Claude Code v2.1.88** を扱います。[11月27日の出典ノート](../../docs/agent-design-space-source-notes.md#refresh-2026-11-27)では、Code Mode、Skills over MCP、Claude Ship、ハーネス設計と評価に関する最近の取り組みを取り上げています。Claude CodeとCodexの前回のリリースまとめは **2026年10月14日** までを対象としています。
+アーキテクチャの各節では **Claude Code v2.1.88** を扱います。[12月3日の出典ノート](../../docs/agent-design-space-source-notes.md#refresh-2026-12-03)には、最近の製品アップデート、開発チームの実践例、ハーネスの評価をまとめています。
 
 論文のメインPDFリンクは [2026年10月10日付のarXiv v3](https://arxiv.org/abs/2604.14228v3) を開きます。v3では、階層化アーキテクチャ（図3）とコンテキストの図（図6）を描き直し、セッション再開時の挙動と、以前存在した信頼確立前の時間差について明確にしました。[arXiv v2](https://arxiv.org/abs/2604.14228v2) と[2026年4月のリポジトリ内PDF](../../paper/Dive_into_Claude_Code.pdf)はアーカイブとして引き続き参照できます。
 
@@ -443,6 +443,8 @@ Claude Codeのアーキテクチャに関わるリポジトリ、再実装、関
 
 | ドキュメント | トピック |
 |:---------|:------|
+| [Claude Code v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333), [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335) | ローカルの `/code-review` は、既定ブランチのルートにある `REVIEW.md` を読みます。`/claude-api harness-audit` は旧世代のモデル向けに調整されたハーネスのコードを探し、変更案を差分で示します。`Interrupt` フックはターンの中断元を通知します。 |
+| [Claude Projects（ベータ版）](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise) | コーディネーターが作業を複数のスレッドに分け、各スレッドはプロジェクトの指示を引き継いで並行に進みます。クラウドのスレッドはプロジェクトのメモリを参照でき、ノートPCを閉じた後も動き続けます。新規プロジェクトはメンバーごとに作成されます。対象のTeam組織では12月9日から順次、既定で有効になります。Enterpriseでは組織のオーナーが有効にできます。 |
 | [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323で導入されたオプトインの試験機能。JavaScriptスクリプトでツール呼び出しをまとめ、選んだ出力だけを返せます。ツールの権限とフックは引き続き適用されます。 |
 | [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) | 対応するサーバーはツールとともにスキルを提供します。クライアントは必要に応じてスキルを読み込み、サーバー側で更新できます。スキルはパブリックベータで、発表ではファイルのアップロードが今後予定されています。 |
 | [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) | GitHubのPRのレビュー、修正、ポリシーに基づく承認を分けます。PR StewardとClaude Approvalsはベータ版です。既存のブランチ保護と必須チェックは引き続き適用されます。 |
@@ -530,6 +532,9 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 記事 | 内容 |
 |:--------|:----------------------|
+| [Rampはエージェントが書いた変更をどうテストするか](https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation) | RampのTestoはPRの説明と差分からテスト計画を立て、ステージング環境で探索的テストを実行し、見つけた問題をスクリーンショットや動画で報告します。PRごとのテストと、継続して保守する回帰テストを併用しています。 |
+| [Varun Mohanが語る、検証しやすいコードベースの作り方](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/) | Antigravityの責任者は、高速で結果が再現するテスト、修正の手がかりになるコンパイラやリンターの出力、隔離されたテスト環境を挙げています。Antigravityの `/swarm` では実装担当が別々のワークスペースで作業し、検証担当がテストを実行して差分を確認します。 |
+| [Messages APIをRustへ移行](https://www.anthropic.com/research/migrating-api-to-rust) | Anthropicは同じモデル応答を新旧の実装に通し、各段階で結果を比較しました。エージェントは不一致の特徴を示すフィンガープリントを手がかりに、サンドボックスで問題を再現します。レビュー済みの修正は、ミラーリングした本番トラフィックでも検証します。 |
 | [Satya Nadella on code verification](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes) | Gergely Oroszとの対談で、Nadellaはコードを独立に検証し、ハーネス、メモリ、モデルをそれぞれ交換可能にしておくべきだと述べています。 |
 | [Thariq Shihipar on decision models and human control](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/) | 設計者がパラメーターを直接編集できるゲームの試作を紹介し、設計者が定義した行動の中からモデルに選ばせる方法を論じます。 |
 | [Marco Kotrotsos — "Claude Code Internals" (15-part series)](https://kotrotsos.medium.com/claude-code-internals-part-1-high-level-architecture-9881c68c799f) | ソース流出前に公表された最も体系的な分析。アーキテクチャ、エージェントループ、権限、サブエージェント、MCP、テレメトリーを扱います。 |
@@ -570,10 +575,13 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 ### ベンダー横断のコーディングエージェント設計
 
-コーディングエージェントを開発する他社の公式エンジニアリング記事です。Claude Code以外のシステムが、同じ設計上の問いにどう答えるかを確認できます。
+コーディングエージェントの開発チームによるリリースノート、製品発表、技術記事です。
 
 | 資料 | ベンダー | 内容 |
 |:---------|:-------|:---------------|
+| [Codex CLI 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) | OpenAI | 対応する同期コマンドフックとMCPの `PreToolUse` フックでは、`onFailure: block` を設定すると、検査が失敗したときにツールの実行を止められます。設定を再読み込みしたり、サインインの状態が変わったりすると、実行中のスレッドにも新しい承認要件が反映されます。 |
+| [Copilotコードレビューの内部設計](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) | GitHub | 複数のエージェントが個別に問題を探します。Liteは重複をまとめ、一定以上の票を得た指摘を採用します。BalancedとMaxでは、別のエージェントが周辺コードを読んで指摘を検証します。 |
+| [CursorがGrok Buildに改称](https://grok.com/news/cursor-is-now-grok-build) | SpaceXSI | 作り直されたAgents Windowはオープンベータです。ターミナルUIはCursorのハーネスを使い、Claude CodeやCodexのセッションを再開できます。スマートフォンからノートPCのセッションを操作しても、コマンドとテストはノートPCで実行されます。 |
 | [Choose your agentic AI architecture components](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components) | Google Cloud | エージェントとモデルのランタイム、ツール、メモリ、ガバナンスを個別の設計項目として整理します。11月の更新では、ADKワークフロー、スキル、各種制御についてのガイダンスを拡充しました。 |
 | [Research acceleration: The jagged frontier](https://openai.com/index/research-acceleration-jagged-frontier/) | OpenAI | OpenAIの推定では、エージェントが人間の介入なしで成功した割合は、推論やサービングのコードを書く作業よりも、訓練実行を監視する作業の方が高くなりました。選ばれるタスクも時間とともに変化しました。 |
 | [Time awareness and async input for personal agents](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents) | OpenAI | このAgents APIの例では、ユーザーが質問への回答を考えている間も、エージェントは調査を続けます。締め切りまでにユーザーの返答がない場合、アプリは保存済みの概要資料を届けられます。 |
@@ -638,6 +646,7 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 資料 | ベンダー | 注目点 |
 |:---------|:-------|:---------------|
+| [AWS Greenlight for Agents](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) | AWS | プレビュー版では、手順書とツール呼び出しの履歴からDogwoodポリシーの案を作成できます。運用担当者が確認・テストした後、AgentCore GatewayまたはStrands Boxにデプロイできます。ポリシーは同じセッション内の過去の呼び出しも参照できます。 |
 | [Claude Managed Agentsのセルフホスティング](https://claude.com/resources/articles/self-hosted-claude-managed-agents) | Anthropic | 自社クラウドやオンプレミスでサービスを稼働させるための非公開ベータ版。ハーネス、セッション履歴、認証情報の保管庫は実行用サンドボックスの外に置かれます。 |
 | [コーディングエージェント向けの外部サンドボックス](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/) | Prime Radiant | Simon WillisonとPrime Radiantは、エージェントのプロセスをホストに置き、コマンドを別のLinuxサンドボックスで実行します。3種類のバックエンドはいずれも実験的なプロトタイプです。 |
 | [既存のハーネスを永続実行に対応させる](https://vercel.com/blog/making-every-harness-durable) | Vercel | モデルとツールの呼び出しの意図と結果を永続ログに記録し、キューから中断したターンを再開します。完了済みの結果を再利用し、中断したツールには明示的なリプレイ規則を適用します。この復旧プロトコルにはファイルの永続化に加えてこれらの仕組みが必要です。 |
@@ -724,6 +733,8 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 論文 | 掲載先 | 関連する知見 |
 |:------|:------|:----------|
+| [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/abs/2612.02442v1) | arXivプレプリント、2026年12月1日 | モデルにはシェル、編集可能な作業記録、ターンごとのリソース使用量を与えます。著者らは、最先端モデルを使った11の比較条件で、公式ハーネスより高いスコアと低いコストを報告しています。Terminal-Bench 4で下位クラスのモデルを使った試験では、公式ハーネスが優勢でした。 |
+| [From Availability to Utility: Auditing Skill Uptake and Conversion in LLM Agents](https://arxiv.org/abs/2612.01715v1) | arXivプレプリント、2026年12月1日 | OpenHands SDKベースの同じハーネスを使い、SkillsBenchの87タスクと各タスクに対応するスキルを4種類のモデルで評価します。実行記録から、`SKILL.md` を見つけて読む段階と、検証を通過する成果物を生成する段階を区別します。この条件では、スキルを読むよう明示することで結果が改善しました。 |
 | [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXivプレプリント、2026年11月9日 | Agencyは既存のハーネスに最適化層を挿入します。プレプリントでは、繰り返されるコンテキスト処理とツール呼び出しを分析し、選定したタスクでコストと精度を測ります。 |
 | [Learning Meta-Skills for Agent Harness Design in Test-Time AI4AI](https://arxiv.org/abs/2609.38143v2) | arXivプレプリント、2026年9月29日公開、10月1日改訂 | 構築担当のエージェントが対象エージェントの開発時の実行から、どの支援を選ぶかのルールを学習します。次に、固定されたスキル集を使って未知のタスク用のハーネスを構築します。Harness-BenchとNewtonBenchで、対象エージェントにスキルを直接渡す方法や、スキルなしで構築する方法と比較します。改善幅は対象モデルとベンチマークによって異なります。 |
 | [Living-Harness Is an Interactive-Agent Evolver](https://arxiv.org/abs/2607.26598v2) | arXiv、8月11日改訂 | エピソードの採点後、後から検索できるよう手続き記憶と状態グラフを更新します。グラフは後続の判断を導き、実行自体はエージェントが担います。ツールと基礎コンテキストは固定です。 |

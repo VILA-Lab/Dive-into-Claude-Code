@@ -2,13 +2,77 @@
 
 # Agent Systems Design Space: Source Notes
 
-Updated November 27, 2026.
+Updated December 3, 2026.
 
 These notes explain the mechanisms, implementation choices, and version-specific conditions behind the [resource catalog](../README.md) and [design guide](./build-your-own-agent.md). [中文版](./agent-design-space-source-notes_zh.md).
 
-Source notes from November 17, 2026, and earlier follow the current section.
+Earlier rounds follow the December 3 entries.
 
 <a id="writing-conventions"></a>
+
+<a id="refresh-2026-12-03"></a>
+
+## Agent design sources: December 3, 2026
+
+This roundup covers November 13 to December 3, 2026. The two-week overlap with the previous cutoff includes engineering reports published before November 27.
+
+### Claude Code, Codex, and Grok Build
+
+<a id="source-claude-code-releases-2026-12"></a>
+
+**November 30 to December 3.** Claude Code v2.1.333 makes local `/code-review` use the default branch's root `REVIEW.md`. Version 2.1.334 also reads folder-level guidance above a committed change. The release starts rolling out a threshold of about 400,000 tokens for the per-model Auto compaction setting on most current models with a 1M context window, including headless and SDK runs. Version 2.1.335 adds `/claude-api harness-audit`, which flags model-specific assumptions in the loop, subagents, context management, and startup, then proposes a diff. The `Interrupt` hook identifies a user, another session, or the system as the source of a turn interruption. [v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333) · [v2.1.334](https://github.com/anthropics/claude-code/releases/tag/v2.1.334) · [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335)
+
+<a id="source-claude-projects-2026-12"></a>
+
+**November 30.** In the Team and Enterprise beta, a coordinator starts parallel threads that inherit project instructions. Cloud threads can also read project memory and continue while the user's device is off. A local thread uses Remote Control and the host's tools and permissions. Access depends on organization settings. Eligible Team organizations begin turning it on by default on December 9, with an owner opt-out. Enterprise owners enable it explicitly. New projects belong to individual members. [Announcement](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise#what-admins-control) · [Local thread requirements](https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer)
+
+<a id="source-grok-build-2026-12"></a>
+
+**November 30.** Cursor became Grok Build. Its rebuilt Agents Window is in open beta, and the terminal UI uses the Cursor harness. `/import-claude` imports settings, including permissions and hooks. `/resume-claude` and `/resume-codex` resume sessions in Grok Build. When a user steers a laptop session from mobile, commands, edits, and tests still run on the laptop. The announcement sets December 7 for the switch from `@Cursor` to `@Build` in work apps. [Announcement](https://grok.com/news/cursor-is-now-grok-build)
+
+<a id="source-codex-hook-failure-2026-12"></a>
+
+**December 2.** Codex CLI 0.173.0 lets supported synchronous command and MCP hook handlers choose `onFailure: block`. The default is `continue`. With `block`, a failing `PreToolUse` check stops the tool from running. A failing `PostToolUse` check withholds the result after execution. The release also refreshes approval requirements and Guardian policies in running threads on configuration reload, sign-in, or sign-out. [Release](https://github.com/openai/codex/releases/tag/rust-v0.173.0) · [Hook implementation notes](https://github.com/openai/codex/pull/62831)
+
+<a id="source-codex-cloud-verification-2026-12"></a>
+
+**December 1 demo.** A Codex Cloud task with Browser Use access can inspect an app running in the cloud environment. With Computer Use and the Desktop panel available, a user can watch or take over. A private HTTPS preview exposes the selected app port to the user. For a repeatable regression, the same environment can run headless Playwright with the app and browser dependencies installed. [Official demo](https://www.youtube.com/watch?v=LmvFi7__9fc) · [Browser documentation](https://learn.chatgpt.com/docs/browser#inspect-a-web-app-in-codex-cloud) · [Preview settings](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh)
+
+### Policy, verification, and skill packaging
+
+<a id="source-aws-greenlight-2026-12"></a>
+
+**December 1, preview.** AWS Greenlight drafts Dogwood policies from procedures and recorded tool calls. Operators can replay traces and check properties under stated assumptions before approving a policy set. AgentCore Gateway or Strands Box enforces the approved policies outside the agent's harness. A rule can require that a particular approval call has already happened in the same session. Pass-through HTTP targets on a gateway need their own policies. [Announcement](https://www.aboutamazon.com/news/aws/aws-greenlight-automated-reasoning-ai-agents) · [Enforcement scope](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html)
+
+<a id="source-copilot-review-2026-12"></a>
+
+**November 30.** GitHub describes combining independent code reviewers. Lite deduplicates their findings and applies a vote threshold. Balanced and Max use another agent to inspect relevant code and reconcile findings. Raising the vote threshold can drop valid findings. The separate verifier has a higher cost and latency. The reported precision, recall, and costs come from ReviewBench and GitHub's experiments with those tiers. [Engineering article](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#cohesive-reviews)
+
+<a id="source-anthropic-rust-verification-2026-12"></a>
+
+**November 25.** Anthropic used its Python Messages API as the reference for the Rust migration. Both versions process the same model output so checks can compare the steps before and after inference. The sandbox gets a fingerprint of a difference, such as where it starts and how long each output is. An agent builds a synthetic case and tests the fix there. Human PR review precedes a second check against mirrored production traffic. [Verification loops](https://www.anthropic.com/research/migrating-api-to-rust#verification-loops)
+
+<a id="source-ramp-testing-2026-12"></a>
+
+**December 1.** In Ramp's workflow, Testo reads the PR description and diff, tests the affected behavior in staging, and returns screenshots or video. Each test plan is used for one PR. The permanent suite continues to cover static checks, unit tests, and end-to-end regressions. [Ramp engineering interviews](https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation#%C2%A7throwaway-ai-generated-tests)
+
+<a id="source-antigravity-verification-2026-12"></a>
+
+**November 30.** Antigravity lead Varun Mohan recommends fast, deterministic tests, compiler and lint output that points to fixes, and isolated test environments. He describes an orchestrator that can reassign work between models mid-task. For larger tasks, `/swarm` keeps workers in separate workspaces and gives verifier agents their diffs and tests. [Google interview](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/)
+
+<a id="source-osmani-portable-skills-2026-12"></a>
+
+**November 24.** Addy Osmani's Agent Skills 0.6.18 includes generated copies of shared checklists under each consuming skill's `references/shared/`. A standalone install then has the files its instructions refer to, including on Windows. CI checks for drift between the copies and their source. [Release](https://github.com/addyosmani/agent-skills/releases/tag/0.6.18)
+
+### Harness and skill evaluations
+
+<a id="source-freehand-2026-12"></a>
+
+**December 1, arXiv v1.** Freehand gives the model a shell with per-command timeouts, an editable working transcript, and per-turn context, cost, and time feedback. In 11 paired settings with frontier models, the authors report a 5.1 percentage-point gain in macro-averaged scores and 49% lower mean cost per task against first-party harnesses. Three lower-tier models on Terminal-Bench 4 scored higher with their first-party harnesses. The experiments used isolated environments and scoped credentials. In the public alpha, the deployment supplies isolation, and the shell runs under the invoking user's permissions. [Paper and results](https://arxiv.org/html/2612.02442v1#S4) · [Implementation](https://github.com/microsoft/FreeHand#security)
+
+<a id="source-skill-uptake-2026-12"></a>
+
+**December 1, arXiv v1.** The authors tested four models on 87 SkillsBench v1.1 tasks in the same OpenHands SDK harness, with three independent trials per model, task, and condition. Mounting a relevant skill package and adding a generic hint raised the majority-vote pass rate from 32.2% to 42.0% across 348 model–task pairs. For 43.4% of pairs in the skill condition, the median trial reached the paper's `SKILL.md` reading stage or higher. In a separate comparison, requiring the agent to read the skill improved the pass rate by 18.4 percentage points over mounting the package alone. [Study design and results](https://arxiv.org/html/2612.01715v1)
 
 <a id="refresh-2026-11-27"></a>
 

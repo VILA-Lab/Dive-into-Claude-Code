@@ -82,7 +82,7 @@
 
 `파일 1,884개` ·  `약 51만 2천 줄` ·  `v2.1.88` ·  `안전 계층 7개` ·  `컨텍스트 관리 5단계` ·  `도구 최대 54개` ·  `훅 이벤트 27개` ·  `확장 메커니즘 4개` ·  `권한 모드 7개`
 
-아키텍처 섹션에서는 **Claude Code v2.1.88**을 설명합니다. [11월 27일 출처 노트](../../docs/agent-design-space-source-notes.md#refresh-2026-11-27)에서는 Code Mode, Skills over MCP, Claude Ship을 비롯해 최근 하네스 설계와 평가 연구를 다룹니다. 앞서 정리한 Claude Code와 Codex 릴리스는 **2026년 10월 14일**까지를 다룹니다.
+아키텍처 섹션에서는 **Claude Code v2.1.88**을 설명합니다. [12월 3일 출처 노트](../../docs/agent-design-space-source-notes.md#refresh-2026-12-03)에는 최근 제품 업데이트와 개발팀의 실무 사례, 하네스 평가를 정리했습니다.
 
 기본 PDF 링크는 [2026년 10월 10일자 arXiv v3](https://arxiv.org/abs/2604.14228v3)를 엽니다. 버전 3에서는 계층형 아키텍처(그림 3)와 컨텍스트 도식(그림 6)을 새로 그렸습니다. 세션 재개 동작과 이전 버전의 신뢰 승인 전 실행 구간도 더 명확히 설명합니다. [arXiv v2](https://arxiv.org/abs/2604.14228v2)와 [2026년 4월 저장소 PDF](../../paper/Dive_into_Claude_Code.pdf)는 이전 버전으로 열람할 수 있습니다.
 
@@ -443,6 +443,8 @@ Claude Code 아키텍처와 관련된 저장소와 재구현 프로젝트, 학�
 
 | 문서 | 주제 |
 |:---------|:------|
+| [Claude Code v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333), [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335) | 로컬 `/code-review`는 기본 브랜치 루트의 `REVIEW.md`를 읽습니다. `/claude-api harness-audit`는 이전 모델에 맞춰 작성된 하네스 코드를 찾아 변경안을 diff로 보여 줍니다. `Interrupt` 훅은 턴을 중단한 주체를 알려 줍니다. |
+| [Claude Projects 베타](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise) | 조율 세션이 여러 스레드를 시작하면 각 스레드는 프로젝트 지침을 이어받아 병렬로 작업합니다. 클라우드 스레드는 프로젝트 메모리를 쓸 수 있고 노트북을 닫아도 계속 실행됩니다. 새 프로젝트는 구성원별로 생성됩니다. 대상 Team 조직에서는 12월 9일부터 순차적으로 기본 활성화됩니다. Enterprise 조직은 소유자가 기능을 켤 수 있습니다. |
 | [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323에서 도입한 실험 기능으로, 사용자가 직접 켜야 합니다. JavaScript 스크립트로 여러 도구 호출을 묶고 선택한 출력만 반환할 수 있습니다. 도구 권한과 훅은 계속 적용됩니다. |
 | [Skills over MCP](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) | 호환되는 서버는 도구와 함께 스킬을 제공합니다. 클라이언트는 필요할 때 스킬을 불러오며 서버가 스킬을 갱신할 수 있습니다. 스킬 배포 기능은 공개 베타이며, 발표에 따르면 파일 업로드는 추후 지원됩니다. |
 | [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) | GitHub에서 PR 검토, 수정, 정책 기반 승인을 분리합니다. PR Steward와 Claude Approvals는 베타이며 기존 브랜치 보호와 필수 검사는 계속 적용됩니다. |
@@ -530,6 +532,9 @@ Claude Code를 직접 익히기 위한 튜토리얼과 실습 과정입니다.
 
 | 글 | 주요 내용 |
 |:--------|:----------------------|
+| [Ramp는 에이전트가 작성한 변경 사항을 어떻게 테스트하는가](https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation) | Ramp의 Testo는 PR 설명과 diff를 바탕으로 테스트 계획을 세웁니다. 스테이징에서 탐색적 테스트를 실행한 뒤 발견한 문제를 스크린샷이나 영상과 함께 보고합니다. PR별 테스트와 함께 기존 회귀 테스트도 계속 운영합니다. |
+| [Varun Mohan이 말하는 검증하기 쉬운 코드베이스](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/) | Antigravity 책임자는 빠르고 결과가 일정한 테스트, 수정에 도움이 되는 컴파일러와 린터 출력, 격리된 테스트 환경을 마련하라고 권합니다. Antigravity의 `/swarm`에서는 실행 에이전트가 각자 작업 공간을 쓰고, 검증 에이전트가 테스트를 실행하고 diff를 확인합니다. |
+| [Messages API의 Rust 마이그레이션](https://www.anthropic.com/research/migrating-api-to-rust) | Anthropic은 동일한 모델 응답을 기존 구현과 새 구현에 재생해 단계별 결과를 비교했습니다. 에이전트는 불일치의 특징을 담은 지문을 바탕으로 샌드박스에서 문제를 재현합니다. 검토를 거친 수정은 미러링한 운영 트래픽으로 다시 검증합니다. |
 | [코드 검증에 관한 Satya Nadella의 견해](https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes) | Gergely Orosz와의 대화에서 Nadella는 코드를 독립적으로 검증하고 하네스, 메모리, 모델을 교체할 수 있게 유지해야 한다고 주장합니다. |
 | [의사결정 모델과 인간의 통제에 관한 Thariq Shihipar의 견해](https://latent.space/p/the_revolution_vs_the_renaissance_thariq_shihipar_openai/) | 디자이너가 매개변수를 직접 편집할 수 있는 게임 프로토타입을 보여줍니다. 디자이너가 정의한 행동 중 하나를 모델이 고르는 방식을 설명합니다. |
 | [Marco Kotrotsos의 “Claude Code 내부 구현” 15부작](https://kotrotsos.medium.com/claude-code-internals-part-1-high-level-architecture-9881c68c799f) | 소스 유출 전 가장 체계적인 분석. 아키텍처, 에이전트 루프, 권한, 하위 에이전트, MCP, 텔레메트리. |
@@ -570,10 +575,13 @@ Claude Code를 직접 익히기 위한 튜토리얼과 실습 과정입니다.
 
 ### 여러 업체의 코딩 에이전트 엔지니어링
 
-코딩 에이전트를 만드는 다른 업체의 공식 엔지니어링 글입니다. 같은 설계 질문에 Claude Code 외의 시스템이 어떻게 답하는지 살펴볼 수 있습니다.
+코딩 에이전트 개발팀이 공개한 릴리스 노트, 제품 발표, 기술 글입니다.
 
 | 자료 | 제공 업체 | 주요 내용 |
 |:---------|:-------|:---------------|
+| [Codex CLI 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) | OpenAI | 지원되는 동기 명령 및 MCP `PreToolUse` 훅에 `onFailure: block`을 설정하면 검사가 실패했을 때 도구 실행을 차단할 수 있습니다. 설정을 다시 불러오거나 로그인 상태가 바뀌면 실행 중인 스레드에도 새 승인 요건이 적용됩니다. |
+| [Copilot 코드 리뷰의 내부 설계](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) | GitHub | 여러 리뷰 에이전트가 각자 문제를 찾습니다. Lite는 중복 항목을 합치고 최소 득표수로 걸러 냅니다. Balanced와 Max는 별도 에이전트가 관련 코드를 읽고 지적 사항을 확인합니다. |
+| [Cursor, Grok Build로 이름 변경](https://grok.com/news/cursor-is-now-grok-build) | SpaceXSI | 새로 만든 Agents Window가 공개 베타에 들어갔습니다. 터미널 UI는 Cursor의 하네스를 사용하며 Claude Code와 Codex 세션을 이어서 실행할 수 있습니다. 모바일에서 노트북의 세션을 조작해도 명령과 테스트는 노트북에서 실행됩니다. |
 | [에이전트형 AI의 아키텍처 구성 요소 고르기](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components) | Google Cloud | 에이전트와 모델 런타임, 도구, 메모리, 거버넌스에 대한 결정을 나눕니다. 11월 업데이트는 ADK 워크플로, 스킬, 제어에 관한 지침을 확대합니다. |
 | [연구 가속화와 고르지 않은 성능 경계](https://openai.com/index/research-acceleration-jagged-frontier/) | OpenAI | OpenAI의 추정에 따르면 에이전트는 추론·모델 서빙 코드를 작성할 때보다 모델 학습 실행을 모니터링할 때 사람의 개입 없이 성공한 비율이 더 높았습니다. 시간이 지나면서 작업 선정도 바뀌었습니다. |
 | [개인 에이전트의 시간 인식과 비동기 입력](https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents) | OpenAI | Agents API 예제에서 에이전트는 사용자가 질문을 검토하는 동안 조사를 계속합니다. 기한까지 답변이 없으면 앱이 저장한 브리핑을 전달할 수 있습니다. |
@@ -638,6 +646,7 @@ Claude Code를 직접 익히기 위한 튜토리얼과 실습 과정입니다.
 
 | 자료 | 업체 | 주요 내용 |
 |:---------|:-------|:---------------|
+| [AWS Greenlight for Agents](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) | AWS | 프리뷰에서는 절차 문서와 도구 호출 기록을 바탕으로 Dogwood 정책 초안을 작성합니다. 운영 담당자가 정책을 검토하고 테스트한 뒤 AgentCore Gateway나 Strands Box에 배포할 수 있습니다. 정책은 같은 세션에서 앞서 발생한 호출도 확인할 수 있습니다. |
 | [Self-hosted Claude Managed Agents](https://claude.com/resources/articles/self-hosted-claude-managed-agents) | Anthropic | 자체 클라우드나 온프레미스에서 서비스를 운영하는 비공개 베타입니다. 하네스, 세션 기록, 자격 증명 저장소는 실행 샌드박스 밖에 둡니다. |
 | [External sandboxes for coding agents](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/) | Prime Radiant | Simon Willison과 Prime Radiant는 호스트에서 에이전트 프로세스를 유지하고 명령은 별도의 Linux 샌드박스에서 실행합니다. 세 백엔드는 실험용 프로토타입입니다. |
 | [Making every harness durable](https://vercel.com/blog/making-every-harness-durable) | Vercel | 모델과 도구 호출의 의도 및 결과를 영속 로그에 기록합니다. 큐는 중단된 턴을 재개합니다. 완료된 결과는 재사용하고 중단된 도구는 명시적인 재실행 규칙을 따릅니다. 이 복구 프로토콜에는 파일을 영속적으로 저장하는 것 이상의 장치가 필요합니다. |
@@ -724,6 +733,8 @@ Claude Code를 직접 익히기 위한 튜토리얼과 실습 과정입니다.
 
 | 논문 | 발표처 | 관련 내용 |
 |:------|:------|:----------|
+| [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/abs/2612.02442v1) | arXiv 프리프린트, 2026년 12월 1일 | 모델에 셸과 편집 가능한 작업 기록을 주고, 매 턴 자원 사용량을 알려 줍니다. 저자들은 프런티어 모델을 쓴 11개 비교 조건에서 공식 하네스보다 점수가 높고 비용은 낮았다고 보고했습니다. Terminal-Bench 4에서 하위 등급 모델을 쓴 실험에서는 공식 하네스가 앞섰습니다. |
+| [From Availability to Utility: Auditing Skill Uptake and Conversion in LLM Agents](https://arxiv.org/abs/2612.01715v1) | arXiv 프리프린트, 2026년 12월 1일 | 동일한 OpenHands SDK 기반 하네스에서 모델 4종으로 SkillsBench 과제 87개와 각 과제에 맞는 스킬을 평가합니다. 실행 기록으로 `SKILL.md`를 찾아 읽는 단계와 검증을 통과하는 결과를 만드는 단계를 구분합니다. 이 실험에서는 스킬을 읽으라고 명시했을 때 결과가 개선됐습니다. |
 | [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXiv 프리프린트, 2026년 11월 9일 | Agency는 기존 하네스에 최적화 계층을 삽입합니다. 프리프린트는 반복 컨텍스트 처리와 도구 호출을 프로파일링하고 선별한 과제에서 비용과 정확도를 측정합니다. |
 | [Learning Meta-Skills for Agent Harness Design in Test-Time AI4AI](https://arxiv.org/abs/2609.38143v2) | arXiv 프리프린트, 2026년 9월 29일, 10월 1일 개정 | 구축 에이전트는 대상 에이전트의 개발 단계 실행에서 어떤 지원을 선택할지 학습합니다. 이후 고정된 스킬 모음으로 이전에 보지 못한 과제의 하네스를 구성합니다. Harness-Bench와 NewtonBench에서 대상 에이전트에 스킬을 직접 제공하거나 스킬 없이 하네스를 구성하는 방식과 비교합니다. 개선 폭은 대상 모델과 벤치마크에 따라 다릅니다. |
 | [Living-Harness Is an Interactive-Agent Evolver](https://arxiv.org/abs/2607.26598v2) | arXiv, 8월 11일 개정 | 에피소드를 채점한 다음 나중에 검색할 절차 메모리와 상태 그래프를 갱신합니다. 그래프는 판단의 근거를 제공하고 실행은 다른 구성 요소가 담당합니다. 도구와 기본 컨텍스트는 고정합니다. |

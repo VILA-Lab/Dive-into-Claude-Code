@@ -6,7 +6,7 @@
 
 Every production coding agent must answer the same recurring design questions. Claude Code is one set of answers. This guide maps the choices, explains where they can be combined, and asks what evidence would justify them in your own system.
 
-**Scope:** Claude Code architecture examples use the v2.1.88 snapshot. The [architecture analysis](architecture.md) describes that snapshot. Later releases and other systems are covered separately in the [source notes](agent-design-space-source-notes.md#refresh-2026-11-27).
+**Scope:** Claude Code architecture examples use the v2.1.88 snapshot. The [architecture analysis](architecture.md) describes that snapshot. Later releases and other systems are covered separately in the [source notes](agent-design-space-source-notes.md#refresh-2026-12-03).
 
 ---
 
@@ -64,6 +64,10 @@ A graph can define dependencies and acceptance conditions while an agent inside 
 **Test legitimate work alongside attacks.** [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) measures both outcomes across selected harness configurations. A control can block valid work while leaving another attack path available. Test the exact model, settings, tools, and environment you plan to use.
 
 **Check each tool call with its actual arguments.** A script can compute a path or destination after its initial review. Apply tool permissions and hooks when the script makes the call. [Claude Code's Code Mode](agent-design-space-source-notes.md#source-code-mode-2026-11) illustrates the difference between script review and call checks.
+
+**Set a failure policy for required hooks.** A failed pre-call check can prevent execution. A failed post-call check can withhold the result after an action has run. Decide how to inspect or recover that action's effects. [Codex CLI 0.173.0](agent-design-space-source-notes.md#source-codex-hook-failure-2026-12) exposes separate behavior at these two points.
+
+**Enforce rules where the action runs.** If an approval covers a sequence of calls, store and check its state at the gateway or sandbox. Test the approved sequence and a sequence that skips the approval. [AWS Greenlight](agent-design-space-source-notes.md#source-aws-greenlight-2026-12) gives an example of session-level policy enforced outside the harness.
 
 **Keep credentials outside the code sandbox.** Limit what the sandbox can mount and reach. Keep session history and credentials outside the sandbox. Where supported, use a proxy that adds credentials only to authorized requests. Compare [self-hosted Managed Agents](agent-design-space-source-notes.md#source-self-hosted-managed-agents-2026-11) with the [external sandbox prototypes](agent-design-space-source-notes.md#source-external-sandboxes-2026-11).
 
@@ -248,6 +252,8 @@ Three principles connect these decisions in Claude Code with the broader design 
 These decisions meet at the points where the system accepts work, resumes it, or learns from it. Define those checks before giving a loop more autonomy.
 
 Use checks that can reject a patch even when the agent reports success. Let repository policy determine which patches can be accepted or merged. [Claude Ship](agent-design-space-source-notes.md#source-claude-ship-2026-11) is one example of separating review, repairs, and approval. [Nadella's interview](agent-design-space-source-notes.md#source-nadella-interview-2026-11) explains why independent verification deserves its own design work.
+
+**Give the agent a fast check and the release a separate gate.** For a migration, replay the same model response through both versions and compare intermediate outputs. Let the agent reproduce a mismatch in isolation. After review, check the fix against representative traffic. [Anthropic's Rust migration](agent-design-space-source-notes.md#source-anthropic-rust-verification-2026-12) used this sequence. [Ramp](agent-design-space-source-notes.md#source-ramp-testing-2026-12) gives another example, with disposable checks for each PR alongside a maintained regression suite.
 
 | Transition | Evidence to require |
 |:-----------|:--------------------|
