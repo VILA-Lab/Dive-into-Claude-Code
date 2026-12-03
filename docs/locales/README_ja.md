@@ -864,6 +864,7 @@ Claude Codeを取り巻くエージェント設計の全体像を広く見渡し
 | [**MemPalace/mempalace**](https://github.com/MemPalace/mempalace) [![スター](https://img.shields.io/github/stars/MemPalace/mempalace.svg?style=social&label=Star)](https://github.com/MemPalace/mempalace) | 2026年 | AIエージェント向けのローカル優先メモリシステム。 |
 | [**vshulcz/deja-vu**](https://github.com/vshulcz/deja-vu) [![スター](https://img.shields.io/github/stars/vshulcz/deja-vu.svg?style=social&label=Star)](https://github.com/vshulcz/deja-vu) | 2026年7月 | 単一のローカルGoバイナリで実行するエージェント横断メモリ。17のコーディングエージェントがすでにディスクへ書き出しているセッション履歴を索引化し、単語ベースの検索で過去の作業を引き出します。LLMや埋め込みサービスは不要です。MIT。 |
 | [**pax-beehive/paxm**](https://github.com/pax-beehive/paxm) [![スター](https://img.shields.io/github/stars/pax-beehive/paxm.svg?style=social&label=Star)](https://github.com/pax-beehive/paxm) | 2026年7月 | Codex、Claude Code、OpenCode、Pi、MCPエージェント間で判断や作業規約を引き継ぐ、プロバイダーに依存しないメモリアダプター。ローカルのSQLiteから始め、特定のベンダーに縛られずZepやMem0などのバックエンドへ切り替えられます。Apache-2.0。 |
+| [**eggypi/miaomory**](https://github.com/eggypi/miaomory) [![スター](https://img.shields.io/github/stars/eggypi/miaomory.svg?style=social&label=Star)](https://github.com/eggypi/miaomory) | 2026年11月 | CodexとClaude Codeで共有するローカルのメモリストア。[v0.1.8のノートブック](https://github.com/eggypi/miaomory/blob/7b08457769e598c5b80b7b8f2523dad6be8b94d9/examples/cross-host-recall.ipynb)では、Codexのプロンプト送信フックがユーザーの好みを記録します。Claude Codeのアダプターがキーワードで検索し、メッセージIDから原文を取得します。Apache-2.0。 |
 
 <a id="skills-and-harness-extensions"></a>
 

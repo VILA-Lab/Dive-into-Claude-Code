@@ -864,6 +864,7 @@ Claude Code를 둘러싼 에이전트 설계 공간을 더 넓게 살펴봅니�
 | [**MemPalace/mempalace**](https://github.com/MemPalace/mempalace) [![스타](https://img.shields.io/github/stars/MemPalace/mempalace.svg?style=social&label=Star)](https://github.com/MemPalace/mempalace) | 2026년 | AI 에이전트용 로컬 우선 메모리 시스템입니다. |
 | [**vshulcz/deja-vu**](https://github.com/vshulcz/deja-vu) [![스타](https://img.shields.io/github/stars/vshulcz/deja-vu.svg?style=social&label=Star)](https://github.com/vshulcz/deja-vu) | 2026년 7월 | 로컬 Go 바이너리 하나에서 여러 에이전트의 메모리를 다룹니다. 코딩 에이전트 17개가 이미 디스크에 저장하는 세션 이력을 인덱싱하고 어휘 기반 검색으로 이전 작업을 불러옵니다. LLM이나 임베딩 서비스가 필요 없습니다. MIT. |
 | [**pax-beehive/paxm**](https://github.com/pax-beehive/paxm) [![스타](https://img.shields.io/github/stars/pax-beehive/paxm.svg?style=social&label=Star)](https://github.com/pax-beehive/paxm) | 2026년 7월 | 결정 사항과 작업 관례를 Codex, Claude Code, OpenCode, Pi, MCP 에이전트 사이에서 이어 주는 제공자 중립 메모리 어댑터입니다. 로컬 SQLite로 시작하며 특정 업체에 종속되지 않고 Zep이나 Mem0 같은 백엔드로 바꿀 수 있습니다. Apache-2.0. |
+| [**eggypi/miaomory**](https://github.com/eggypi/miaomory) [![스타](https://img.shields.io/github/stars/eggypi/miaomory.svg?style=social&label=Star)](https://github.com/eggypi/miaomory) | 2026년 11월 | Codex와 Claude Code가 공유하는 로컬 메모리 저장소입니다. [v0.1.8 노트북](https://github.com/eggypi/miaomory/blob/7b08457769e598c5b80b7b8f2523dad6be8b94d9/examples/cross-host-recall.ipynb)에서 Codex의 프롬프트 제출 훅이 사용자 선호를 기록합니다. Claude Code 어댑터는 키워드로 이를 찾고 메시지 ID로 원문을 불러옵니다. Apache-2.0. |
 
 <a id="skills-and-harness-extensions"></a>
 
