@@ -74,7 +74,7 @@
 
 `1,884 个文件` · `约 51.2 万行` · `v2.1.88` · `7 个安全层` · `5 个上下文管理阶段` · `最多 54 个工具` · `27 个钩子事件` · `4 种扩展机制` · `7 种权限模式`
 
-架构部分分析的是 **Claude Code v2.1.88**。[12 月 3 日的来源笔记](./docs/agent-design-space-source-notes_zh.md#refresh-2026-12-03)整理了近期产品更新、团队工程实践和 harness 评测。
+架构部分分析的是 **Claude Code v2.1.88**。[12 月 7 日的来源笔记](./docs/agent-design-space-source-notes_zh.md#refresh-2026-12-07)整理了近期产品更新、验证实践和 harness 成本研究。
 
 顶部 PDF 链接指向 [2026 年 10 月 10 日的 arXiv v3](https://arxiv.org/abs/2604.14228v3)。v3 重画了分层架构图（图 3）和上下文构建图（图 6），并澄清了会话恢复和早期版本的预信任窗口行为。[arXiv v2](https://arxiv.org/abs/2604.14228v2) 和[仓库中的 2026 年 4 月 PDF](./paper/Dive_into_Claude_Code.pdf)保留为历史版本。
 
@@ -406,6 +406,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 | [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | 上下文策划和 token 预算管理。 |
 | [Claude 5 代模型的上下文工程新规则](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models) | Anthropic 为新一代模型删去了 Claude Code 系统提示中超过 80% 的内容，编码评测未出现可测量的下降。文章建议少写一刀切规则，让模型结合现场判断；少放工具调用范例，改进接口本身；技能和工具定义则按需加载。重点不是“提示越短越好”，而是模型变了，harness 里的旧约束也要重新审视。 |
 | [Reducing cost and improving performance with Claude Platform](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)、[Automating eval design and hillclimbing with Claude](https://claude.dev/blog/automating-eval-design-and-hillclimbing/) | 9 月 8 日，Anthropic 介绍了 Claude API skill 中的 prompt-audit、hillclimb 和 cost-optimize 工作流。在提供评测后，hillclimb 用训练样例指导修改，再用保留测试集检查最终配置。9 月 28 日的后续文章新增 `build-eval`，在代码库中构建评测，并检查评分器一致性和基础设施故障。hillclimb 开始前先确认评测噪声小于值得采纳的最小改进；最终增益落在该噪声范围内时，建议不合并。文中例子来自 Anthropic 自身，尚无独立复现。 |
+| [Anthropic 工程师如何把想法做成 AI 智能体](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) | 12 月 7 日：Anthropic 的驻场工程师用生产系统快照构建评测，并通过与生产环境一致的模拟 MCP 服务器提供数据。他们固定每个评测版本，保留一组不参与调优的测试用例，先对失败聚类再修复，上线前先让智能体以影子模式运行。 |
 | [A Harness for Every Task：Claude Code 的动态工作流](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code) | 介绍如何用程序编排子智能体，并归纳出 classify-and-act、fan-out-and-synthesize、adversarial verification、generate-and-filter、tournament、loop-until-done 六种模式。编排脚本负责保存中间状态和反复调度隔离的子智能体，避免把所有协调工作都挤进一个模型上下文。 |
 | [Prompt Caching with Claude](https://www.anthropic.com/news/prompt-caching) | 缓存读取费用为 10%、写入为 125%；默认 TTL 5 分钟。Claude Code 整套 cache-aware 压缩策略所依赖的平台特性基础。 |
 | [Harness Design for Long-Running Application Development](https://anthropic.com/engineering/harness-design-long-running-apps) | 自主全栈开发的 harness 架构；多智能体模式。 |
@@ -413,6 +414,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 | [Auto Mode Is Now the Default in Claude Code](https://claude.com/blog/auto-mode-default-in-claude-code) | auto mode 在 Pro、Max、Team 套餐上成为默认（2026 年 8 月 7 日宣布，8 月 14 日完成推送），而 Enterprise 与各 API 接入面（Claude API、Bedrock、Vertex、Foundry）仍为可选开启。论据来自一项 1,053 名测试者的研究：人工审查只拦下 13.6% 的注入危险命令，分类器拦下 89%；有害操作率也从人工批准会话的 6.3% 降到 2.4%。这是上一行 auto mode 工程文章的后续里程碑，如今是默认项而非一个设置。 |
 | [Beyond Permission Prompts: Making Claude Code More Secure and Autonomous](https://www.anthropic.com/engineering/claude-code-sandboxing) | 基于沙箱的安全；权限提示减少 84%。 |
 | [How We Contain Claude Across Products](https://www.anthropic.com/engineering/how-we-contain-claude) | 讲述 Anthropic 如何在 claude.ai、Claude Code 与 Cowork 三款产品中约束 Claude 的行为（2026 年 5 月）；内容涵盖 Claude Code 的人在回路沙箱、审批疲劳问题，以及如何在出问题时把影响范围控制到最小。 |
+| [用 honeytoken 约束 AI 智能体](https://www.anthropic.com/research/honeytokens) | 12 月 3 日：honeytoken 是放在智能体不该查看之处的诱饵字符串。推理钩子在每次推理前检查提示，一旦上下文中出现诱饵，就中止这次回复。参考实现会在错误输出中重复该字符串，让父智能体也随之停止。Anthropic 回放已记录的沙箱逃逸会话后估计，这些诱饵可拦下约 93% 的逃逸，未发生逃逸的会话中没有误报。 |
 | [Measuring AI Agent Autonomy in Practice](https://anthropic.com/research/measuring-agent-autonomy) | 长期使用数据：随着用户熟练度提升，自动批准率从约 20% 上升到 40% 以上。 |
 | [Agentic Coding and Persistent Returns to Expertise](https://www.anthropic.com/research/claude-code-expertise) | Anthropic 第一次用数据说清人机分工的实际形态：人类做约 70% 的规划决策，却只做 20% 的执行决策；用户每发一条 prompt 平均触发约 10 个 Claude 动作，某些场景下两次人工介入之间超过 100 个动作。为本文关于人类控制面与监督成本的论述提供了实测锚点。 |
 | [Our Framework for Developing Safe and Trustworthy Agents](https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents) | 负责任智能体部署的治理框架。 |
@@ -427,6 +429,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 文档 | 主题 |
 |:---------|:------|
+| [Claude Code v2.1.336](https://github.com/anthropics/claude-code/releases/tag/v2.1.336), [v2.1.337](https://github.com/anthropics/claude-code/releases/tag/v2.1.337) | auto 模式无法检查某个操作时，VS Code、桌面应用和后台智能体现在会把大多数此类操作交给用户批准，而不是直接拒绝。`claude -p` 和 SDK 运行则以 `is_error: true` 结束，退出码为 1。钩子收到的 MCP 服务器信息新增 `built_in` 标记，用于识别 Claude Desktop 自带的服务器。重启后，后台会话不再重新执行已停止或已取消的轮次。 |
 | [Claude Code v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333), [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335) | 本地 `/code-review` 读取默认分支根目录的 `REVIEW.md`。`/claude-api harness-audit` 检查为旧模型编写的 harness 逻辑，并以 diff 形式给出修改建议。`Interrupt` 钩子报告轮次中断的来源。 |
 | [Claude Projects 测试版](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise) | 协调会话启动并行线程，各线程继承项目指令。云端线程可以使用项目记忆，电脑合盖后也能继续运行。新项目由各成员分别使用。符合条件的 Team 组织从 12 月 9 日起逐步默认启用。Enterprise 由组织所有者选择开启。 |
 | [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323 加入这项实验功能，需主动开启。JavaScript 可以组合多次工具调用，并选择哪些输出返回给模型。工具的权限规则和钩子仍然适用。 |
@@ -551,6 +554,11 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 资源 | 厂商 | 亮点 |
 |:---------|:-------|:---------------|
+| [Codex CLI 0.174.0](https://github.com/openai/codex/releases/tag/rust-v0.174.0) | OpenAI | `codex exec` 沿用配置的审批设置，恢复或分叉会话时继承已保存的策略和审查者，并拒绝需要人工批准的请求。只读会话多次恢复后仍保持只读。钩子改写工具输入后，Guardian 会重新审查该调用，并丢弃原先的风险评分。 |
+| [Grok Build 的多人协作智能体](https://cursor.com/changelog/multiplayer-slack) | Cursor | 从 Slack、Teams、Linear、GitHub 或 Jira 启动的智能体以团队服务账户运行。智能体使用当前引导它的成员的凭据，审批提示也只私下发给这位成员。共享智能体不再加载个人密钥、文件或技能。 |
+| [Copilot Fusion](https://github.blog/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/) | GitHub | Fusion 为每一轮选择一种方案：单一模型、由只读评审模型打分的较便宜模型，或由另一模型家族的评审者审阅的草稿。由一个主模型持有对话，以保持提示缓存命中。路由规则以版本化文件发布，修改和回滚都无需改代码。 |
+| [在 Antigravity 中自主优化代码库](https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork/) | Google | 工作智能体自建快速的代理基准，并据此优化。独立的评估器只把白名单内的文件复制到干净的基线分支，检查改动是否在钻基准的空子，再把真实得分写入只追加的记录。Google 报告，超过 40% 起初有效的代理基准随代码变化而失准。 |
+| [Strands：摘要时保留当前请求](https://github.com/strands-agents/harness-sdk/pull/6611) | AWS | 在 Python SDK 中，循环中途做摘要时，开启当前轮次的用户消息不再被折进摘要。摘要指令本身也不再写进摘要；此前一些模型把其中的 STOP 当成了用户要求停止。 |
 | [Codex CLI 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) | OpenAI | 受支持的同步命令及 MCP `PreToolUse` 钩子可以设为 `onFailure: block`，检查失败时阻止工具执行。重新加载配置或改变登录状态时，正在运行的线程也会接收新的审批要求。 |
 | [GitHub Copilot 代码审查的内部设计](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) | GitHub | 多个审查智能体独立找问题。Lite 合并重复意见，再按最低票数筛选。Balanced 和 Max 由另一个智能体查看相关代码，核实审查意见。 |
 | [Cursor 更名为 Grok Build](https://grok.com/news/cursor-is-now-grok-build) | SpaceXSI | 重写的 Agents Window 已开放测试。终端界面采用 Cursor 的 harness，可接续 Claude Code 或 Codex 会话。用户可用手机操控笔记本电脑上的会话，命令和测试仍在笔记本电脑上运行。 |
@@ -641,6 +649,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 报告 | 它说明了什么 |
 |:--------|:----------------------|
+| [OverReach：获准的 MCP 调用越出授权范围](https://arxiv.org/abs/2612.04826v1) | 2026 年 12 月 3 日的预印本在两个 MCP 网关上测试按调用名称和参数检查的最小权限策略。后端仍会返回或修改关联对象。在 Gitea 上，一次获准的读取每次都返回了另一用户的私有 issue。GitLab 项目令牌阻止了所有测得的跨项目泄露和写入。 |
 | [Beyond Maliciousness：技能的静态与运行时能力分析](https://arxiv.org/abs/2610.19264v1) | 2026 年 10 月 13 日的预印本结合两个市场的技能包、依赖和沙箱轨迹，检查工具声明与实际能力的差距。具有 shell 或凭据访问能力，不代表存在恶意意图。结论受运行覆盖范围和模型判定的限制。 |
 | [From Approval to Abuse](https://arxiv.org/abs/2610.22987v1) | 2026 年 10 月 16 日的预印本研究仓库内容如何诱导 Claude Code 和 Codex CLI 提出宽泛、可复用的允许规则。后续攻击以用户批准并保存规则为前提，权限提案本身也需要审查。 |
 | [APPA：面向实际 LLM Agent 的可恢复信息流控制](https://arxiv.org/abs/2607.24625v2) | 8 月 26 日修订版在工具执行前检查调用，并在返回数据进入上下文前再次检查。通过临时分支读取不可信数据，并限制分支可以返回的内容。 |
@@ -666,6 +675,8 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 资源 | 来源 | 它说明了什么 |
 |:---------|:-------|:--------------|
+| [HarnessTax：harness 对编码智能体有多大影响](https://arxiv.org/abs/2612.05657v1) | arXiv 预印本，2026 年 12 月 3 日 | 在 Claude Code、Codex 和 Pi 中运行八个模型、四个基准。模型固定时，harness 对成本的影响远大于对成功率的影响。额外成本多来自每次调用都重新发送的系统提示、工具定义和上下文。在 Codex 中启用子智能体后，Terminal-Bench 2.0 的成本增至三倍，成功率没有提高。 |
+| [Same Runs, Different Winner：步数上限排行榜可能选错编码智能体](https://arxiv.org/abs/2612.06816v1) | arXiv 预印本，2026 年 12 月 4 日 | 排行榜只在智能体于步数上限内提交通过的答案时才计为解决。作者改为评判运行停止时留下的代码，在 150 道 SWE-bench Verified 任务和两种 harness 下，两个模型的胜负随之反转。 |
 | [FrontierHarness Eval v1.1](https://runta.com/blog/introducing-frontierharness-eval-v1-1/) | Runta / Baseten | 在固定的终端任务集上比较不同 harness 与模型组合的通过率、成本和运行时间。在这组测试中，成本与通过率之间的最佳取舍因模型而异。 |
 | [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) | arXiv 预印本，2026 年 10 月 6 日；10 月 10 日修订 | 用 23 项任务比较六种编码 harness 的安全控制，同时衡量正常任务效用和攻击效果。核心实验在测试环境中使用 GLM-5.2，并在相关设置中由 LLM 模拟权限审查。结果适用于所测配置和威胁模型。 |
 | [LoopArena](https://arxiv.org/abs/2608.28281) | arXiv | 固定执行者，比较决定任务如何推进的控制者，从而区分管理、停止决策与单步执行能力。论文所述任务切片带来的成本节省属于评测协议，不能解读成增加控制者就能降低生产成本。 |
@@ -697,6 +708,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 
 | 论文 | 会议 | 相关性 |
 |:------|:------|:------|
+| [Perdura：模型决策，运行时保存状态](https://arxiv.org/abs/2612.05288v1) | arXiv 预印本，2026 年 12 月 3 日 | 一个 CodeAct harness：运行时保存任务状态，并向模型展示状态的投影，而不是让模型反复阅读记录。作者报告，与四个常用 harness 相比，它在八组模型和基准设置中有七组位于得分与成本的帕累托前沿。运行时在任务中途被终止后，可从已保存的状态恢复。 |
 | [Freehand：将部分控制交给模型](https://arxiv.org/abs/2612.02442v1) | arXiv 预印本，2026 年 12 月 1 日 | 给模型一个 shell、一份可编辑的工作记录，以及每轮的资源用量反馈。作者在 11 组前沿模型的配对实验中报告了更高的得分和更低的成本。在 Terminal-Bench 4 测试的较低档模型上，官方 harness 得分更高。 |
 | [From Availability to Utility：追踪技能从发现到使用](https://arxiv.org/abs/2612.01715v1) | arXiv 预印本，2026 年 12 月 1 日 | 在同一个基于 OpenHands SDK 的 harness 中，用四个模型测试 87 道 SkillsBench 任务及配套技能。研究用执行记录区分发现、读取 `SKILL.md` 与产出通过检查的结果。在这套实验中，明确要求阅读技能有帮助。 |
 | [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXiv 预印本，2026 年 11 月 9 日 | Agency 在既有 harness 中加入优化层。预印本分析反复处理上下文和调用工具的开销，再在选定任务上测量成本与准确率。 |

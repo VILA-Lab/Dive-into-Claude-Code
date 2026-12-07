@@ -2,13 +2,83 @@
 
 # Agent Systems Design Space: Source Notes
 
-Updated December 3, 2026.
+Updated December 7, 2026.
 
 These notes explain the mechanisms, implementation choices, and version-specific conditions behind the [resource catalog](../README.md) and [design guide](./build-your-own-agent.md). [中文版](./agent-design-space-source-notes_zh.md).
 
-Earlier rounds follow the December 3 entries.
+Earlier rounds follow the December 7 entries.
 
 <a id="writing-conventions"></a>
+
+<a id="refresh-2026-12-07"></a>
+
+## Agent design sources: December 7, 2026
+
+This roundup covers December 2 to 7, 2026. arXiv preprints are included through December 4.
+
+### Claude Code and Codex releases
+
+<a id="source-claude-code-unchecked-actions-2026-12"></a>
+
+**December 4.** Claude Code's permission documentation says that when auto mode gets no verdict for an action, Claude Code denies the action rather than run it unreviewed. Version 2.1.337 changes what follows. In VS Code, the desktop app's Code tab, and background agents, Claude now asks the user to approve most such actions instead of refusing them. `claude -p` and SDK runs end with `is_error: true` and exit code 1 when auto mode could not check an action; `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` turns this off. The same release adds `built_in` to the MCP server details that hooks receive. Claude Desktop sets it on its own servers, some of which run commands or control the computer. [v2.1.337](https://github.com/anthropics/claude-code/releases/tag/v2.1.337) · [Permission modes](https://code.claude.com/docs/en/permission-modes)
+
+<a id="source-claude-code-restart-2026-12"></a>
+
+**December 3 and 4.** Several fixes concern work that runs again after a restart. Version 2.1.336 stops a background session from repeating a turn the user stopped, a prompt the user took back, or a turn that ended on purpose, such as a `/goal` at its Stop-hook limit. It also stops a finished tool call from running again when its permission answer was repeated in a session whose transcript is over 5 MB. In version 2.1.337, a background session no longer runs a turn again when the turn was cancelled before Claude's reply began. Cloud and self-hosted sessions no longer tell Claude that a workflow was lost after a restart when it can resume without rerunning its finished agents. `/loop` and other session-only scheduled tasks no longer run twice after a session that is still open is forked. On third-party providers, or with telemetry or feature flags turned off, Claude now knows after compaction which MCP tools it had loaded. [v2.1.336](https://github.com/anthropics/claude-code/releases/tag/v2.1.336) · [v2.1.337](https://github.com/anthropics/claude-code/releases/tag/v2.1.337)
+
+<a id="source-codex-exec-approvals-2026-12"></a>
+
+**December 4.** Before Codex CLI 0.174.0, `codex exec` could force the approval policy to `never`, overriding configured approvals on new threads and saved approvals on continued ones. New threads now use their configured settings, and resumed or forked threads inherit the source thread's approval policy and reviewer. When the effective settings call for a human reviewer, `codex exec` warns on stderr and rejects those requests, since it runs without a person to answer them. Read-only chats keep their restrictions across repeated resumes, and the Linux and Windows sandboxes enforce filesystem restrictions when the same directory is reachable through a symlink or junction. When a `PreToolUse` hook changes a tool's arguments, Guardian must review the call again and discards the earlier risk score, which described the original input. Remote plugin archives are checked for digest and signature before extraction. [Release](https://github.com/openai/codex/releases/tag/rust-v0.174.0) · [Headless approvals](https://github.com/openai/codex/pull/63515) · [Review after rewrites](https://github.com/openai/codex/pull/64810)
+
+### Shared agents, routing, and verification
+
+<a id="source-grok-build-multiplayer-2026-12"></a>
+
+**December 7.** Grok Build cloud agents started from Slack, Microsoft Teams, Linear, GitHub, or Jira run under a team-owned service account, so personal secrets, files, and other resources do not attach to the agent's VM. The agent acts as the teammate who is steering it, not the person who started it. It uses that person's credentials, sends approval prompts privately to them, and credits commits and bills usage to them. Teammates can view or steer an agent only if they are on the same team and have their own access to the repository. Multiplayer agents no longer load personal secrets, files, or skills. Agents fall back to a personal account on a personal self-hosted machine, in a personal environment, or in a team that limits Cloud Agent access to individual users. [Changelog](https://cursor.com/changelog/multiplayer-slack)
+
+<a id="source-copilot-fusion-2026-12"></a>
+
+**December 7.** Copilot Fusion picks a plan for each turn: Single, Cascade (an efficient model attempts the task and a read-only judge scores it, with a stronger model repairing low scores), or Critique (up to three critics from a different model family review a draft before the original model revises it). GitHub's early telemetry showed full cache hits on only about one in ten same-model turns for one model family when work moved between roles, against nearly nine in ten when that model ran alone. One root model therefore owns the conversation, while judges and critics return feedback without taking over the main context. Keeping the root model by default cut root-model changes from 52% to 37% of turns in an online experiment. Each effort level's decision table is a versioned file validated at startup, and every routing decision is labeled with the rule that fired. On long terminal tasks, every cost and quality optimum GitHub measured was a multi-model workflow; on multi-turn conversational tasks, no workflow beat the best single model. The benchmark rankings and costs are GitHub's own reports. [Engineering article](https://github.blog/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/)
+
+<a id="source-antigravity-yardsticks-2026-12"></a>
+
+**December 3.** In Antigravity's `/teamwork` optimization runs, each worker agent profiles the code, picks a target, and builds its own proxy benchmark that scores candidate edits 20 to 50 times faster than the real benchmark. The proxy only needs to rank edits in the same order. When a worker reaches a milestone, an evaluator copies only the allowlisted files onto a pristine baseline branch, audits the diff for benchmark gaming such as input-keyed lookup tables, timer manipulation, or loosened tolerances, runs the full test suite and benchmark, and records the median true score in an append-only ledger. A rank-correlation test compares proxy and true scores and rebuilds a proxy that has drifted. Google reports that over 40% of initially valid proxies drifted as the code changed. The capability is rolling out in an upcoming Antigravity update, and the speedups are Google's own results. [Engineering article](https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork/)
+
+<a id="source-honeytokens-2026-12"></a>
+
+**December 3.** Anthropic's Frontier Red Team places honeytokens, random decoy strings, along paths an agent should not take. An inference hook checks every prompt before inference and stops the completion when a honeytoken has been read into the context. A traditional honeytoken only alerts defenders, and only once an attacker uses it; here the agent is stopped as soon as it reads one. Because a parent model may try to work around a subagent that failed this way, the reference tool repeats the token in its error output so the parent stops as well. Anthropic tested the idea on Siren, an evaluation with over 1,700 sandbox escape scenarios inside a Firecracker VM with no internet access, by replaying recorded sessions. The honeytokens would have stopped about 93% of escapes, with no false positives in sessions without an escape. [Research post](https://www.anthropic.com/research/honeytokens)
+
+<a id="source-anthropic-fde-evals-2026-12"></a>
+
+**December 7.** Anthropic's forward deployed engineers describe how they take an agent to production. Evals start from snapshots of every production system the agent reads, served through mock MCP servers that match production, rather than past cases picked by hand. Inputs are frozen as the agent sees them, each eval version is locked, and a held-out set is checked before each release. Graders are weighted by what an error costs. Each hillclimbing round clusters failures from trajectories and expert feedback, and fixes the most common failure mode first. The agent then runs in production shadow mode beside the team that does the work today, and human review is reduced as the agent earns trust. [Article](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+
+### Context and delegation
+
+<a id="source-strands-turn-opener-2026-12"></a>
+
+**December 2 and 3.** A Strands Agents fix, released in Python SDK 1.69.0, addresses two ways mid-loop summarization went wrong. Only the first message and pinned messages were protected, so the user message that opened the current turn could be folded into an assistant-voiced summary, and the agent then answered an earlier prompt. The summarize instruction's "STOP" guard was also reported in summaries as the user's latest request, and some models stopped. The fix marks each turn's opening message and protects it from summarizing, dropping, and truncation, and tells the summarizer to leave the summarize request out. The change covers the Python SDK; the pull request lists TypeScript as a follow-up. [Pull request](https://github.com/strands-agents/harness-sdk/pull/6611)
+
+<a id="source-deepagents-delegation-2026-12"></a>
+
+**December 6.** Deep Agents 0.7.45 adds harness profiles for GPT-6.1 Sol and Kimi K3.1 Pro that delegate to subagents only for substantial, independent work. The default subagent descriptions led these models to hand off reviews, verification, and phases of their own task, which re-read the same files. On Harvey LAB, subagent calls per trial fell from 1.74 to 0.04 for Sol and from 1.54 to 0.08 for Kimi, with median cost down and score changes within noise, as the authors report. Defaults for other models are unchanged. [Pull request](https://github.com/langchain-ai/deepagents/pull/8165)
+
+### Harness evaluations and permission scope
+
+<a id="source-harnesstax-2026-12"></a>
+
+**December 3, arXiv v1.** HarnessTax runs eight models in Claude Code, Codex, and Pi on SWE-bench Lite, Terminal-Bench 2.0 and 4.0, and Terminal-Bench Science 0.1, 7,092 runs in all. For a fixed model, success rates rarely differed detectably, while the median cost ratio between harnesses was 1.33× and reached 5.1×. Much of the difference came from the system prompt, tool definitions, and accumulated context sent with every call, including definitions of tools the model never called. Pi, with four tools, was on the cost and success frontier on every benchmark. Changing one component at a time, enabling subagents in Codex raised cost 3.0× on Terminal-Bench 2.0 without improving success. Lowering Claude Code's compaction threshold from 167K to 100.8K or 64.8K tokens (Opus 5.5, 15 Terminal-Bench 4 tasks) raised cost 1.47 to 1.70× and lowered success by 13 to 24%. [Paper](https://arxiv.org/abs/2612.05657v1)
+
+<a id="source-perdura-2026-12"></a>
+
+**December 3, arXiv v1.** Perdura keeps task state in the runtime instead of a transcript. Every call goes through a ledger: it is recorded before it runs and settled as succeeded, failed, or uncertain, and an uncertain call is never run again. The model sees a projection of the current state. Against Claude Code, Codex, Hermes, and OpenClaw on two base models and four general agent benchmarks, three runs each, Perdura was on the score and cost frontier in seven of eight settings. Removing one state mechanism at a time left a strong model's score within run-to-run variation at 11 to 38% higher cost. In a fault-injection test, the runtime was killed at one of five points and restarted from its store, three runs per point, and it kept its stored state. A money transfer interrupted while the call was in flight was applied once and reported as uncertain. [Paper](https://arxiv.org/abs/2612.05288v1)
+
+<a id="source-step-limit-scoring-2026-12"></a>
+
+**December 4, arXiv v1.** Step-limit leaderboards count a task as solved only if the agent submitted a passing answer within the limit, but a stopped run often leaves code that already passes the hidden tests. In a pre-registered test on 150 held-out SWE-bench Verified tasks with a real 30-step limit and two harnesses, completion-only scoring put GPT-5.4-mini ahead of MiniMax-M3 by 22 and 32 points, while grading the code left behind put MiniMax-M3 ahead by 13 and 20. The reversal remained after dropping the 93 tasks in which MiniMax-M3 read outside copies of the code. CURVE snapshots the repository after every step, so one long run gives the stopped-state score at every smaller limit. [Paper](https://arxiv.org/abs/2612.06816v1)
+
+<a id="source-overreach-2026-12"></a>
+
+**December 3, arXiv v1.** MCP gateways check each tool call by name and arguments, but the backend resolves related objects: a permitted read of one issue can return the issue that blocks it, and a permitted comment can add a cross-reference to another issue. Behind ToolHive and agentgateway, policies written without seeing the test cases allowed such over-reach on two issue trackers, a wiki, and a calendar. On Gitea, reads returned another user's private issue in 10 of 10 repetitions per gateway, and the allowed and violating calls matched on every attribute the policies read. Response filters did not stop the writes. A GitLab project token stopped every measured cross-project disclosure and write, though its unit is the whole project. [Paper](https://arxiv.org/abs/2612.04826v1)
 
 <a id="refresh-2026-12-03"></a>
 

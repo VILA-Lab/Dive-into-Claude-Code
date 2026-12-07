@@ -82,7 +82,7 @@
 
 `1,884ファイル` ·  `約51万2,000行` ·  `v2.1.88` ·  `7層の安全対策` ·  `5段階のコンテキスト管理` ·  `最大54のツール` ·  `27のフックイベント` ·  `4つの拡張機構` ·  `7つの権限モード`
 
-アーキテクチャの各節では **Claude Code v2.1.88** を扱います。[12月3日の出典ノート](../../docs/agent-design-space-source-notes.md#refresh-2026-12-03)には、最近の製品アップデート、開発チームの実践例、ハーネスの評価をまとめています。
+アーキテクチャの各節では **Claude Code v2.1.88** を扱います。[12月7日の出典ノート](../../docs/agent-design-space-source-notes.md#refresh-2026-12-07)には、最近のリリースでの変更、検証の実践、ハーネスのコストに関する研究をまとめています。
 
 論文のメインPDFリンクは [2026年10月10日付のarXiv v3](https://arxiv.org/abs/2604.14228v3) を開きます。v3では、階層化アーキテクチャ（図3）とコンテキストの図（図6）を描き直し、セッション再開時の挙動と、以前存在した信頼確立前の時間差について明確にしました。[arXiv v2](https://arxiv.org/abs/2604.14228v2) と[2026年4月のリポジトリ内PDF](../../paper/Dive_into_Claude_Code.pdf)はアーカイブとして引き続き参照できます。
 
@@ -420,6 +420,7 @@ Claude Codeのアーキテクチャに関わるリポジトリ、再実装、関
 | [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | コンテキストの取捨選択とトークン予算の管理。 |
 | [The New Rules of Context Engineering for Claude 5 Generation Models](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models) | Anthropicは新しいモデル向けにClaude Codeのシステムプロンプトを80%以上削減し、同社のコーディング評価では測定可能な性能低下がありませんでした。一律のルールはモデルの判断に、ツール利用の例は分かりやすいインターフェースに、コンテキストの先読みはスキルやツール定義のオンデマンド読み込みに切り替えることを勧めています。モデルの変化に合わせて、ハーネスの指示を定期的に見直し、削ることも必要だという考え方です。 |
 | [Reducing cost and improving performance with Claude Platform](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform), [Automating eval design and hillclimbing with Claude](https://claude.dev/blog/automating-eval-design-and-hillclimbing/) | 9月8日、AnthropicはClaude APIスキルのprompt-audit、hillclimb、cost-optimizeワークフローを紹介しました。hillclimbは、評価が与えられると訓練ケースで変更の方向を決め、取り分けておいたテストセットで最終構成を評価します。9月28日の続報では、コードベース内に評価を構築し、採点の一貫性や基盤での障害を確認する `build-eval` が追加されました。hillclimbの実行前には、評価のノイズが、対応に値する最小の改善幅を下回ることを確認します。最終的な改善がノイズの範囲内なら、マージを見送るよう勧めます。例はAnthropic自身によるもので、独立した追試は行われていません。 |
+| [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) | 12月7日：Anthropicのフォワードデプロイドエンジニアは、本番システムのスナップショットから評価を構築し、モックのMCPサーバー経由で提供します。評価の各バージョンを固定し、ホールドアウトセットを確保し、失敗をクラスタリングしてから修正し、リリース前にはエージェントをシャドーモードで動かします。 |
 | [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code) | サブエージェントをプログラムで調整する設計についてAnthropicが説明しています。分類して実行、分散して統合、対抗的な検証、生成して絞り込み、トーナメント、完了まで反復という6つの再利用可能なパターンを挙げ、調整の状態を単一モデルのコンテキストから、多数の隔離されたエージェントを実行・再実行できるスクリプトに移します。 |
 | [Prompt Caching with Claude](https://www.anthropic.com/news/prompt-caching) | キャッシュの読み取りは通常の10%、書き込みは125%のコスト。既定のTTLは5分。このプラットフォーム機能があるため、Claude Codeがキャッシュを考慮してコンテキストを圧縮することに設計上の意味があります。 |
 | [Harness Design for Long-Running Application Development](https://anthropic.com/engineering/harness-design-long-running-apps) | 自律的なフルスタック開発向けのハーネスアーキテクチャと、マルチエージェントのパターン。 |
@@ -427,6 +428,7 @@ Claude Codeのアーキテクチャに関わるリポジトリ、再実装、関
 | [Auto Mode Is Now the Default in Claude Code](https://claude.com/blog/auto-mode-default-in-claude-code) | 2026年8月7日に発表され、8月14日に展開が完了。Pro、Max、Teamではautoモードが既定になり、EnterpriseとAPI経由（Claude API、Bedrock、Vertex、Foundry）ではオプトインのままです。根拠となった1,053人のテスターによる調査では、混入させた危険なコマンドの検出率は手動レビューが13.6%、分類器が89%でした。有害な操作が起きたセッションの割合は、手動承認時の6.3%から2.4%に低下しました。上記のautoモードの記事で紹介された機能が、オプションから既定に変わった節目です。 |
 | [Beyond Permission Prompts: Making Claude Code More Secure and Autonomous](https://www.anthropic.com/engineering/claude-code-sandboxing) | サンドボックスを使ったセキュリティ対策で、権限確認のプロンプトが84%減少。 |
 | [How We Contain Claude Across Products](https://www.anthropic.com/engineering/how-we-contain-claude) | claude.ai、Claude Code、Coworkにおける封じ込め（2026年5月）。人間が確認に関与するClaude Codeのサンドボックス、承認疲れ、被害範囲の抑制を取り上げます。 |
+| [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens) | 12月3日：ハニートークンは、エージェントが見るべきでない場所に置くおとりの文字列です。推論フックが各プロンプトを検査し、コンテキストにおとりが現れた時点で応答を止めます。参照実装のツールはエラーにそのトークンを含めて返すため、親エージェントも停止します。記録済みのサンドボックス脱出をリプレイした結果、Anthropicは、トークンがその約93%を阻止でき、脱出のなかったセッションでは誤検知もなかったと推定しています。 |
 | [Measuring AI Agent Autonomy in Practice](https://anthropic.com/research/measuring-agent-autonomy) | 長期的な利用の観測。経験を積むと自動承認率が約20%から40%超に上昇。 |
 | [Agentic Coding and Persistent Returns to Expertise](https://www.anthropic.com/research/claude-code-expertise) | 実際の分担を初めて定量化したAnthropicの報告。計画上の判断の約70%を人間が下す一方、実行上の判断では約20%です。1つのプロンプトにつきClaudeの操作が平均約10回発生し、人間が次に介入するまで100回を超えることもあります。人間が介入できる箇所と監督コストに関する論文の主張を裏づける観測です。 |
 | [Our Framework for Developing Safe and Trustworthy Agents](https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents) | 責任あるエージェントのデプロイに向けたガバナンスの枠組み。 |
@@ -443,6 +445,7 @@ Claude Codeのアーキテクチャに関わるリポジトリ、再実装、関
 
 | ドキュメント | トピック |
 |:---------|:------|
+| [Claude Code v2.1.336](https://github.com/anthropics/claude-code/releases/tag/v2.1.336), [v2.1.337](https://github.com/anthropics/claude-code/releases/tag/v2.1.337) | autoモードが操作をチェックできない場合、VS Code、デスクトップアプリ、バックグラウンドのエージェントは、そうした操作の大半を拒否せず、ユーザーに確認するようになりました。一方、`claude -p` とSDKの実行は `is_error: true` と終了コード1で終了します。Claude Desktop自体のMCPサーバーについては、フックに `built_in` フラグが渡されます。再起動後、バックグラウンドのセッションは、停止またはキャンセルされたターンを再実行しなくなりました。 |
 | [Claude Code v2.1.333](https://github.com/anthropics/claude-code/releases/tag/v2.1.333), [v2.1.335](https://github.com/anthropics/claude-code/releases/tag/v2.1.335) | ローカルの `/code-review` は、既定ブランチのルートにある `REVIEW.md` を読みます。`/claude-api harness-audit` は旧世代のモデル向けに調整されたハーネスのコードを探し、変更案を差分で示します。`Interrupt` フックはターンの中断元を通知します。 |
 | [Claude Projects（ベータ版）](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise) | コーディネーターが作業を複数のスレッドに分け、各スレッドはプロジェクトの指示を引き継いで並行に進みます。クラウドのスレッドはプロジェクトのメモリを参照でき、ノートPCを閉じた後も動き続けます。新規プロジェクトはメンバーごとに作成されます。対象のTeam組織では12月9日から順次、既定で有効になります。Enterpriseでは組織のオーナーが有効にできます。 |
 | [Code Mode](https://code.claude.com/docs/en/code-mode) | Claude Code v2.1.323で導入されたオプトインの試験機能。JavaScriptスクリプトでツール呼び出しをまとめ、選んだ出力だけを返せます。ツールの権限とフックは引き続き適用されます。 |
@@ -579,6 +582,11 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 資料 | ベンダー | 内容 |
 |:---------|:-------|:---------------|
+| [Codex CLI 0.174.0](https://github.com/openai/codex/releases/tag/rust-v0.174.0) | OpenAI | `codex exec` は、構成済みの承認設定を維持し、再開やフォークの際には保存済みのポリシーとレビュアーを引き継ぎ、人の承認が必要なリクエストは拒否します。読み取り専用のチャットは、再開を繰り返しても読み取り専用のままです。フックがツールの入力を書き換えた場合、Guardianはその呼び出しを改めてレビューし、以前のリスクスコアを破棄します。 |
+| [Grok Buildのマルチプレイヤーエージェント](https://cursor.com/changelog/multiplayer-slack) | Cursor | Slack、Teams、Linear、GitHub、Jiraから起動したエージェントは、チームのサービスアカウントで実行されます。操作には、その時点でエージェントに指示を出しているチームメイトの認証情報が使われ、承認プロンプトはその人だけに非公開で届きます。共有エージェントは、個人の秘密情報、ファイル、スキルを読み込まなくなりました。 |
+| [Copilot Fusion](https://github.blog/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/) | GitHub | Fusionはターンごとに、単一のモデル、読み取り専用の判定役がチェックするより安価なモデル、別のモデルファミリーの批評役がレビューする下書き、のいずれかを選びます。1つのルートモデルが会話を保持するため、プロンプトキャッシュが効いた状態を保てます。ルーティングテーブルはバージョン管理されたファイルなので、ルールの変更はコードを変えずに公開もロールバックもできます。 |
+| [Antigravityでのコードベースの自律的な最適化](https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork/) | Google | ワーカーエージェントが高速な代理ベンチマークを作り、それを基準に最適化します。別の評価器が、許可リストにあるファイルだけをクリーンなベースラインブランチにコピーし、差分にベンチマークの抜け穴を突く変更がないかを確認して、実際のスコアを追記専用の台帳に記録します。Googleは、当初は有効だった代理ベンチマークの40%以上が、コードの変化に伴ってずれていったと報告しています。 |
+| [Strands：要約時も現在のリクエストを保持](https://github.com/strands-agents/harness-sdk/pull/6611) | AWS | Python SDKでは、ループ途中の要約で、現在のターンを始めたユーザーメッセージを要約に取り込まなくなりました。要約の指示も要約に含まれなくなりました。以前は、要約に入った指示のSTOPを、一部のモデルがユーザーからの停止の求めと解釈していました。 |
 | [Codex CLI 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) | OpenAI | 対応する同期コマンドフックとMCPの `PreToolUse` フックでは、`onFailure: block` を設定すると、検査が失敗したときにツールの実行を止められます。設定を再読み込みしたり、サインインの状態が変わったりすると、実行中のスレッドにも新しい承認要件が反映されます。 |
 | [Copilotコードレビューの内部設計](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) | GitHub | 複数のエージェントが個別に問題を探します。Liteは重複をまとめ、一定以上の票を得た指摘を採用します。BalancedとMaxでは、別のエージェントが周辺コードを読んで指摘を検証します。 |
 | [CursorがGrok Buildに改称](https://grok.com/news/cursor-is-now-grok-build) | SpaceXSI | 作り直されたAgents Windowはオープンベータです。ターミナルUIはCursorのハーネスを使い、Claude CodeやCodexのセッションを再開できます。スマートフォンからノートPCのセッションを操作しても、コマンドとテストはノートPCで実行されます。 |
@@ -673,6 +681,7 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 報告 | 知見 |
 |:--------|:----------------------|
+| [OverReach: Permitted MCP Tool Calls That Reach Beyond the Grant](https://arxiv.org/abs/2612.04826v1) | 2026年12月3日のプレプリントは、各呼び出しの名前と引数を検査する2つのMCPゲートウェイで、最小権限のポリシーを試験しています。それでもバックエンドは関連するオブジェクトを返したり変更したりしました。Giteaでは、許可された読み取りが、繰り返したすべての試行で別のユーザーの非公開Issueを返しました。GitLabのプロジェクトトークンは、計測したプロジェクト横断の情報漏えいと書き込みをすべて阻止しました。 |
 | [Beyond Maliciousness: Static and Runtime Attack-Surface Profiling of Agent Skills](https://arxiv.org/abs/2610.19264v1) | 2026年10月13日のプレプリントは、2つのマーケットプレイスを対象にスキルのパッケージ、依存関係、サンドボックスでの実行履歴を分析します。宣言されたツールと実際に使える機能との差を調べています。シェルや認証情報にアクセスできるという事実だけで、悪意の有無は判断できません。結論は実行時に確認した範囲とモデルによる判定に制約されます。 |
 | [From Approval to Abuse](https://arxiv.org/abs/2610.22987v1) | 2026年10月16日のプレプリントは、リポジトリの内容がClaude CodeとCodex CLIに、広範囲に適用できて再利用も可能な許可ルールを提案させる仕組みを調べています。その後の攻撃には、ユーザーがルールを承認して保存することが必要です。権限の提案自体が攻撃対象になります。 |
 | [APPA: Recoverable Information-Flow Control for Real-World LLM Agents](https://arxiv.org/abs/2607.24625v2) | 8月26日の改訂版では、実行前にツール呼び出しを検査し、返却データもコンテキストに入る前に検査します。信頼できないデータを一時的な分岐で調べ、その分岐から返せる内容を制限します。 |
@@ -700,6 +709,8 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 資料 | 提供元 | 知見 |
 |:---------|:-------|:--------------|
+| [HarnessTax: How Much Does the Harness Matter for Coding Agents?](https://arxiv.org/abs/2612.05657v1) | arXivプレプリント、2026年12月3日 | Claude Code、Codex、Piで8つのモデルを4つのベンチマークで実行します。モデルを固定すると、ハーネスの違いは成功率よりもコストをはるかに大きく変えました。追加コストの多くは、呼び出しのたびにシステムプロンプト、ツール定義、コンテキストを再送信することで生じていました。Codexでサブエージェントを有効にすると、Terminal-Bench 2.0でのコストが3倍になり、成功率は上がりませんでした。 |
+| [Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent](https://arxiv.org/abs/2612.06816v1) | arXivプレプリント、2026年12月4日 | リーダーボードでは、エージェントがステップ数の上限内に合格する解答を提出した場合にのみ、タスクを解決済みとして数えます。停止した実行が残したコードを採点すると、2つのハーネスを使ったSWE-bench Verifiedの150タスクで、2つのモデルの勝敗が逆転しました。 |
 | [FrontierHarness Eval v1.1](https://runta.com/blog/introducing-frontierharness-eval-v1-1/) | Runta / Baseten | 一定のターミナルタスク群を使い、ハーネスとモデルの組み合わせごとに合格率、コスト、実行時間を比較します。この試験では、コストと合格率の最適なバランスはモデルによって異なります。 |
 | [HarnessSecurity-Bench](https://arxiv.org/abs/2610.07639v2) | arXivプレプリント、2026年10月6日公開、10月10日改訂 | 23のタスクで6種類のコーディングハーネスのセキュリティ制御を比較します。通常のタスクにおける実用性と攻撃の影響を併せて測ります。主な実験ではテスト環境にGLM-5.2を使用し、必要な場合はLLMが承認の可否を判定します。結果の適用範囲は、検証対象の構成と脅威モデルです。 |
 | [LoopArena](https://arxiv.org/abs/2608.28281) | arXiv | ワーカーを固定し、タスクの進め方を決めるコントローラーを比較します。進行や停止の判断を、ワーカーの実行能力から切り離します。分割評価によるコスト削減の報告は、ベンチマークの手順に限られます。コントローラーの追加で本番コストが下がるかは別の問題です。 |
@@ -733,6 +744,7 @@ Claude Code自体を学ぶためのチュートリアルと実践教材です。
 
 | 論文 | 掲載先 | 関連する知見 |
 |:------|:------|:----------|
+| [Perdura: The Model Decides, the Runtime Keeps State](https://arxiv.org/abs/2612.05288v1) | arXivプレプリント、2026年12月3日 | ランタイムがタスクの状態を保持し、読み返すトランスクリプトの代わりに、その状態の射影をモデルに示すCodeActハーネスです。著者らは、広く使われている4つのハーネスと比べ、モデルとベンチマークの8つの設定のうち7つでスコアとコストのフロンティア上にあったと報告しています。タスクの途中で強制終了されたランタイムは、保存された状態から再開します。 |
 | [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/abs/2612.02442v1) | arXivプレプリント、2026年12月1日 | モデルにはシェル、編集可能な作業記録、ターンごとのリソース使用量を与えます。著者らは、最先端モデルを使った11の比較条件で、公式ハーネスより高いスコアと低いコストを報告しています。Terminal-Bench 4で下位クラスのモデルを使った試験では、公式ハーネスが優勢でした。 |
 | [From Availability to Utility: Auditing Skill Uptake and Conversion in LLM Agents](https://arxiv.org/abs/2612.01715v1) | arXivプレプリント、2026年12月1日 | OpenHands SDKベースの同じハーネスを使い、SkillsBenchの87タスクと各タスクに対応するスキルを4種類のモデルで評価します。実行記録から、`SKILL.md` を見つけて読む段階と、検証を通過する成果物を生成する段階を区別します。この条件では、スキルを読むよう明示することで結果が改善しました。 |
 | [System Optimizations for Cost-Efficient Agent Harnesses](https://arxiv.org/abs/2611.12122) | arXivプレプリント、2026年11月9日 | Agencyは既存のハーネスに最適化層を挿入します。プレプリントでは、繰り返されるコンテキスト処理とツール呼び出しを分析し、選定したタスクでコストと精度を測ります。 |

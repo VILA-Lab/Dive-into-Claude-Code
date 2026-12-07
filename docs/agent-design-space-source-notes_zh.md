@@ -4,13 +4,83 @@
 
 # 智能体系统设计空间：来源笔记
 
-更新日期：2026 年 12 月 3 日。
+更新日期：2026 年 12 月 7 日。
 
 本页说明[资源目录](../README_zh.md)和[设计指南](./build-your-own-agent_zh.md)所涉及的机制、实现选择及版本适用条件。[English version](./agent-design-space-source-notes.md)。
 
-前几轮来源笔记列在 12 月 3 日的条目之后。
+前几轮来源笔记列在 12 月 7 日的条目之后。
 
 <a id="用语约定"></a>
+
+<a id="refresh-2026-12-07"></a>
+
+## 智能体设计来源：2026 年 12 月 7 日
+
+本轮覆盖 2026 年 12 月 2 日至 7 日。arXiv 预印本收录至 12 月 4 日。
+
+### Claude Code 与 Codex 版本更新
+
+<a id="source-claude-code-unchecked-actions-2026-12"></a>
+
+**12 月 4 日。** Claude Code 的权限文档写明，auto 模式拿不到某个操作的审查结论时，Claude Code 会拒绝该操作，而不是在未经审查的情况下执行。v2.1.337 改变了此后的处理。在 VS Code、桌面应用的 Code 标签页和后台智能体中，Claude 现在会请用户批准大多数此类操作，而不是直接拒绝。auto 模式无法检查某个操作时，`claude -p` 和 SDK 运行以 `is_error: true` 结束，退出码为 1；设置 `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` 可关闭这一行为。同一版本还在钩子收到的 MCP 服务器信息中加入 `built_in`。Claude Desktop 为自带的服务器设置该字段，其中一些服务器会执行命令或操控电脑。 [v2.1.337](https://github.com/anthropics/claude-code/releases/tag/v2.1.337) · [权限模式](https://code.claude.com/docs/en/permission-modes)
+
+<a id="source-claude-code-restart-2026-12"></a>
+
+**12 月 3 日和 4 日。** 多项修复针对重启后重复执行的工作。v2.1.336 起，后台会话不再重复以下轮次：用户用 Esc 停止的轮次、用户撤回的提示，以及有意结束的轮次，例如达到 Stop 钩子上限的 `/goal`。在转录超过 5 MB 的会话中，权限回答重复出现时，已完成的工具调用也不再重新执行。v2.1.337 起，如果某个轮次在 Claude 开始回复前就被取消，后台会话重启后不再执行它。云端和自托管会话中，工作流在重启后可以恢复且无需重跑已完成的智能体时，Claude 不再被告知工作流已丢失。会话仍在运行时被分叉后，`/loop` 等仅限会话的定时任务不再执行两次。在第三方提供商上，或关闭遥测或功能开关时，Claude 在压缩后仍知道自己加载过哪些 MCP 工具。 [v2.1.336](https://github.com/anthropics/claude-code/releases/tag/v2.1.336) · [v2.1.337](https://github.com/anthropics/claude-code/releases/tag/v2.1.337)
+
+<a id="source-codex-exec-approvals-2026-12"></a>
+
+**12 月 4 日。** 在 Codex CLI 0.174.0 之前，`codex exec` 可能把审批策略强制设为 `never`，覆盖新线程的审批配置和续接线程已保存的审批设置。现在新线程使用自己的配置，恢复或分叉的线程继承源线程的审批策略和审查者。生效设置要求人工审查时，`codex exec` 会在 stderr 中警告，并直接拒绝这些请求，因为它运行时没有人可以作答。只读会话多次恢复后仍保留限制；同一目录经符号链接或 junction 可达时，Linux 和 Windows 沙箱也会执行文件系统限制。`PreToolUse` 钩子改动工具参数后，Guardian 必须重新审查该调用，并丢弃针对原始输入的风险评分。远程插件压缩包在解压前会核对摘要和签名。 [发布说明](https://github.com/openai/codex/releases/tag/rust-v0.174.0) · [非交互审批](https://github.com/openai/codex/pull/63515) · [改写后重新审查](https://github.com/openai/codex/pull/64810)
+
+### 共享智能体、路由与验证
+
+<a id="source-grok-build-multiplayer-2026-12"></a>
+
+**12 月 7 日。** 从 Slack、Microsoft Teams、Linear、GitHub 或 Jira 启动的 Grok Build 云端智能体以团队所有的服务账户运行，个人密钥、文件和其他资源不会挂到智能体的虚拟机上。智能体以当前引导它的成员身份行事，而不是以启动它的人的身份。它使用这位成员的凭据，把审批提示私下发给这位成员，提交记在其名下，用量也计入其账户。只有同一团队且本人有仓库访问权限的成员才能查看或引导智能体。多人协作的智能体不再加载个人密钥、文件或技能。在个人自托管机器、个人环境中，或团队只允许个人使用 Cloud Agent 时，智能体会改用个人账户运行。 [更新日志](https://cursor.com/changelog/multiplayer-slack)
+
+<a id="source-copilot-fusion-2026-12"></a>
+
+**12 月 7 日。** Copilot Fusion 为每一轮选择方案：Single；Cascade，由较高效的模型先做，只读评审模型打分，分数低时交给更强的模型修复；Critique，由最多三个来自其他模型家族的评审者审阅草稿，再由原模型修改。GitHub 早期遥测显示，工作在角色之间切换时，某一模型家族的同模型轮次只有约十分之一完整命中缓存，而该模型单独运行时接近十分之九。因此由一个主模型持有对话，评审模型只返回反馈，不接管主上下文。在线实验中，默认保留主模型使更换主模型的轮次比例从 52% 降至 37%。每个推理强度档位的决策表都是版本化文件，启动时校验，每次路由决策都会标明触发的规则。在较长的终端任务上，GitHub 测得的每个成本与质量最优配置都是多模型工作流；在多轮对话任务上，没有工作流胜过最好的单一模型。基准排名和成本数据由 GitHub 自行报告。 [工程文章](https://github.blog/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/)
+
+<a id="source-antigravity-yardsticks-2026-12"></a>
+
+**12 月 3 日。** 在 Antigravity 的 `/teamwork` 优化运行中，每个工作智能体先分析代码性能、选定优化目标，再自建代理基准，为候选改动打分的速度比真实基准快 20 到 50 倍。代理基准只需与真实基准给出相同的排序。工作智能体达到阶段目标后，评估器只把白名单内的文件复制到干净的基线分支，检查改动是否在钻基准的空子，例如按输入查表、操纵计时器或放宽数值容差，然后运行完整测试和基准，把真实得分的中位数写入只追加的记录。秩相关检验比较代理得分和真实得分，并重建已经失准的代理基准。Google 报告，超过 40% 起初有效的代理基准随代码变化而失准。该功能将在 Antigravity 的下一次更新中逐步推出，加速结果由 Google 自行报告。 [工程文章](https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork/)
+
+<a id="source-honeytokens-2026-12"></a>
+
+**12 月 3 日。** Anthropic 的 Frontier Red Team 把 honeytoken（随机的诱饵字符串）放在智能体不该经过的路径上。推理钩子在每次推理前检查提示，一旦 honeytoken 被读入上下文，就中止这次生成。传统的 honeytoken 只能报警，而且要等攻击者真正使用它；这里智能体一读到就会被停下。父模型可能设法绕过因此失败的子智能体，所以参考实现会在错误输出中重复该字符串，让父模型也随之停止。Anthropic 用 Siren 评测检验这一做法：Siren 包含 1,700 多个沙箱逃逸场景，运行在不联网的 Firecracker 虚拟机中，团队回放了已记录的会话。这些 honeytoken 可拦下约 93% 的逃逸，未发生逃逸的会话中没有误报。 [研究文章](https://www.anthropic.com/research/honeytokens)
+
+<a id="source-anthropic-fde-evals-2026-12"></a>
+
+**12 月 7 日。** Anthropic 的驻场工程师介绍了把智能体送上生产的流程。评测数据来自智能体要读取的每个生产系统的快照，通过与生产环境一致的模拟 MCP 服务器提供，而不是人工挑选的历史案例。输入按智能体看到的样子固定，每个评测版本锁定，每次发布前检查一组不参与调优的用例。评分器按错误的代价加权。每轮调优先从执行轨迹和专家反馈中对失败聚类，优先修复最常见的失败模式。随后智能体以影子模式与目前做这项工作的团队并行运行，人工审查随智能体赢得信任而减少。 [文章](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+
+### 上下文与委派
+
+<a id="source-strands-turn-opener-2026-12"></a>
+
+**12 月 2 日和 3 日。** Strands Agents 在 Python SDK 1.69.0 中修复了循环中途摘要的两个问题。此前只有第一条消息和固定消息受保护，开启当前轮次的用户消息可能被折进以助手口吻写成的摘要，智能体随后回答的是更早的提示。摘要指令中的 STOP 提示也被写进摘要，当成用户最新的要求，一些模型因此停下。修复后，每个轮次的开头消息会被标记，不会被摘要、删除或截断，摘要指令也要求把摘要请求本身排除在摘要之外。这次修改只涉及 Python SDK，拉取请求把 TypeScript 列为后续工作。 [拉取请求](https://github.com/strands-agents/harness-sdk/pull/6611)
+
+<a id="source-deepagents-delegation-2026-12"></a>
+
+**12 月 6 日。** Deep Agents 0.7.45 为 GPT-6.1 Sol 和 Kimi K3.1 Pro 加入 harness 配置，只在工作量大且相互独立时才委派给子智能体。默认的子智能体描述使这两个模型把审查、验证乃至自身任务的部分阶段都交出去，子智能体又重新读取同样的文件。按作者报告，在 Harvey LAB 上，Sol 每次试验的子智能体调用从 1.74 次降至 0.04 次，Kimi 从 1.54 次降至 0.08 次，成本中位数下降，得分变化在噪声范围内。其他模型的默认设置不变。 [拉取请求](https://github.com/langchain-ai/deepagents/pull/8165)
+
+### Harness 评测与权限范围
+
+<a id="source-harnesstax-2026-12"></a>
+
+**12 月 3 日，arXiv v1。** HarnessTax 在 Claude Code、Codex 和 Pi 中运行八个模型，基准为 SWE-bench Lite、Terminal-Bench 2.0 和 4.0 以及 Terminal-Bench Science 0.1，共 7,092 次运行。模型固定时，不同 harness 的成功率很少出现可检测的差异，而 harness 之间成本比的中位数为 1.33 倍，最高达 5.1 倍。差异多来自每次调用都发送的系统提示、工具定义和累积上下文，其中包括模型从未调用的工具的定义。只有四个工具的 Pi 在每个基准上都位于成本与成功率的前沿。逐项改动组件时，在 Codex 中启用子智能体使 Terminal-Bench 2.0 的成本增至 3.0 倍，成功率没有提高。把 Claude Code 的压缩阈值从 167K 词元降至 100.8K 或 64.8K（Opus 5.5，15 道 Terminal-Bench 4 任务），成本增至 1.47 到 1.70 倍，成功率下降 13% 到 24%。 [论文](https://arxiv.org/abs/2612.05657v1)
+
+<a id="source-perdura-2026-12"></a>
+
+**12 月 3 日，arXiv v1。** Perdura 由运行时保存任务状态，而不是依赖对话记录。每个调用都经过一份账本：执行前先记录，结束后标为成功、失败或不确定，不确定的调用不会再次执行。模型看到的是当前状态的投影。作者在两个基础模型和四个通用智能体基准上与 Claude Code、Codex、Hermes 和 OpenClaw 比较，每组运行三次，Perdura 在八组设置中有七组位于得分与成本的前沿。逐一去掉状态机制后，强模型的得分仍在多次运行的波动范围内，但成本高出 11% 到 38%。在故障注入测试中，运行时在五个位置之一被终止并从存储中重启，每个位置运行三次，均保留了已存状态。调用进行中被中断的一笔转账只执行了一次，并被标为不确定。 [论文](https://arxiv.org/abs/2612.05288v1)
+
+<a id="source-step-limit-scoring-2026-12"></a>
+
+**12 月 4 日，arXiv v1。** 步数上限排行榜只在智能体于上限内提交通过的答案时才计为解决，但停止的运行留下的代码往往已经能通过隐藏测试。作者预先登记了实验：在 150 道留出的 SWE-bench Verified 任务上设真实的 30 步上限，使用两种 harness。只看是否提交的评分让 GPT-5.4-mini 领先 MiniMax-M3 22 分和 32 分，评判运行留下的代码则让 MiniMax-M3 领先 13 分和 20 分。去掉 MiniMax-M3 读取了外部代码副本的 93 道任务后，排名依然反转。CURVE 在每一步后为仓库做快照，因此一次长运行就能得出每个更小上限下的停止状态得分。 [论文](https://arxiv.org/abs/2612.06816v1)
+
+<a id="source-overreach-2026-12"></a>
+
+**12 月 3 日，arXiv v1。** MCP 网关按名称和参数检查每次工具调用，但后端会解析关联对象：获准读取一个 issue 时，可能连带返回阻塞它的另一个 issue；获准发表评论时，可能给另一个 issue 加上交叉引用。在 ToolHive 和 agentgateway 后面，事先看不到测试用例而写出的策略，在两个 issue 跟踪系统、一个 wiki 和一个日历上都放行了这类越界。在 Gitea 上，每个网关重复 10 次读取，10 次都返回了另一用户的私有 issue，而获准调用与违规调用在策略读取的所有属性上完全一致。响应端过滤没能阻止写入。GitLab 项目令牌阻止了所有测得的跨项目泄露和写入，但它的授权单位是整个项目。 [论文](https://arxiv.org/abs/2612.04826v1)
 
 <a id="refresh-2026-12-03"></a>
 

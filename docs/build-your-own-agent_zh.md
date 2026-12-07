@@ -6,7 +6,7 @@
 
 每个生产级编码智能体都要回答同样的几个设计问题。Claude Code 给出的是其中一套答案。本指南介绍这些选择如何组合，以及你需要什么证据来判断它们是否适合自己的系统。
 
-**阅读范围：** 本文的 Claude Code 架构示例以 v2.1.88 源码快照为准，详见[架构分析](architecture_zh.md)。后续版本和其他系统在[来源笔记](agent-design-space-source-notes_zh.md#refresh-2026-12-03)中单列。
+**阅读范围：** 本文的 Claude Code 架构示例以 v2.1.88 源码快照为准，详见[架构分析](architecture_zh.md)。后续版本和其他系统在[来源笔记](agent-design-space-source-notes_zh.md#refresh-2026-12-07)中单列。
 
 ---
 
@@ -67,6 +67,10 @@
 
 **为必需的钩子设定失败策略。** 调用前检查失败可以阻止工具执行，调用后检查失败时，工具动作可能已经发生，系统可以扣下结果。要另行规定如何确认或处理该动作的副作用。[Codex CLI 0.173.0](agent-design-space-source-notes_zh.md#source-codex-hook-failure-2026-12)区分了这两个检查点。
 
+**规定无人可批准时，非交互运行如何处理。** 交互会话可以把未经检查、或需要人工审查的操作交给用户决定。非交互运行没有人可问，应拒绝该操作并让运行报告出来，不要让运行看起来像每个操作都经过了审查。[Claude Code v2.1.337](agent-design-space-source-notes_zh.md#source-claude-code-unchecked-actions-2026-12) 让这类非交互运行以错误结束。[Codex CLI 0.174.0](agent-design-space-source-notes_zh.md#source-codex-exec-approvals-2026-12) 在非交互运行中沿用已保存的审批策略，并拒绝需要人工批准的请求。
+
+**钩子改动调用后重新审查。** 审查结论只对应它看到的输入。钩子改写参数后，应丢弃原先的结论，重新审查新的调用。[Codex CLI 0.174.0](agent-design-space-source-notes_zh.md#source-codex-exec-approvals-2026-12) 在这种情况下要求 Guardian 重新审查。
+
 **在动作执行的边界落实规则。** 如果一次审批约束的是一组有先后顺序的调用，就在网关或沙箱中记录并核查审批状态。测试经过审批的调用序列，也测试跳过审批的序列。[AWS Greenlight](agent-design-space-source-notes_zh.md#source-aws-greenlight-2026-12)展示了怎样在 harness 之外执行会话级策略。
 
 **将凭据留在代码沙箱之外。** 限制沙箱能挂载的目录和网络访问范围。把会话历史和凭据留在沙箱之外。如果支持代理认证，让代理只为获准的请求附加凭据。可以对照[自托管 Managed Agents](agent-design-space-source-notes_zh.md#source-self-hosted-managed-agents-2026-11)与[外部沙箱原型](agent-design-space-source-notes_zh.md#source-external-sandboxes-2026-11)。
@@ -117,6 +121,8 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 **明确哪些指令文件生效，以及修改何时生效。** 自 Claude Code v2.1.277（2026 年 9 月 18 日）起，如果工作目录及其上级目录都没有 CLAUDE.md，项目会把 AGENTS.md 作为项目指令读取。[Project instructions 设置](https://code.claude.com/docs/en/memory)提供四种模式：优先读 CLAUDE.md，没有时读 AGENTS.md（默认）；两者都读；只读 CLAUDE.md；或只读托管指令。以这种方式读取的 AGENTS.md 不触发 InstructionsLoaded hook。[Codex 0.156.0](https://github.com/openai/codex/releases/tag/rust-v0.156.0)（9 月 22 日）在每次模型请求前重新加载全局指令，但仓库指令只在环境或信任级别变化时重新发现；新的子 agent 继承父 agent 已应用的指令快照。
 
 **确保重要技能说明在压缩后仍可按需读取。** [Superpowers v7.0.1](https://github.com/obra/superpowers/releases/tag/v7.0.1) 把辅助说明移入参考文件，在相关步骤才读取。检查智能体恢复工作时，是否仍能获得限制条件和恢复指令。即使技能在启动时已加载，也要检查压缩后能否重新读取相关参考文件。
+
+**压缩时保留当前请求。** 标记开启当前轮次的用户消息，不让它被摘要、删除或截断。摘要指令本身也不要写进摘要。缺少这些保护时，使用 [Strands Agents](agent-design-space-source-notes_zh.md#source-strands-turn-opener-2026-12) 的智能体在循环中途摘要后，会去回答更早的提示，或直接停下。
 
 **可以问自己的问题：**
 
@@ -188,7 +194,9 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 
 **明确 worker 能否质疑任务简报。** Cognition 在 [Fusion 设计说明](https://cognition.com/blog/local-fusion)中介绍了按模型组合调整简报细度、worker 质疑指令的空间，以及探索分工的做法。应把这些选择纳入委派协议，再用自己的模型和任务进行检验。
 
-**为每次操作明确身份。** LangChain 的[企业 harness 案例](https://www.langchain.com/blog/components-building-company-harness)区分代表用户执行与使用服务凭据执行，并将部分用户专属工具限制在私信中。应分别定义私密、共享和定时任务的访问权限，也要规定所保留记忆的范围。
+**衡量委派的成本。** 在记录得分的同时统计子智能体调用次数和成本。在 [HarnessTax](agent-design-space-source-notes_zh.md#source-harnesstax-2026-12) 中，在 Codex 中启用子智能体使 Terminal-Bench 2.0 的成本增至三倍，成功率没有提高。[Deep Agents 0.7.45](agent-design-space-source-notes_zh.md#source-deepagents-delegation-2026-12) 让两个模型只在工作量大且相互独立时才委派，作者的运行中成本下降，得分相近。
+
+**为每次操作明确身份。** LangChain 的[企业 harness 案例](https://www.langchain.com/blog/components-building-company-harness)区分代表用户执行与使用服务凭据执行，并将部分用户专属工具限制在私信中。应分别定义私密、共享和定时任务的访问权限，也要规定所保留记忆的范围。在 [Grok Build 的共享智能体](agent-design-space-source-notes_zh.md#source-grok-build-multiplayer-2026-12)中，智能体以当前引导它的成员身份行事，不加载个人密钥或技能。
 
 **可以问自己的问题：**
 
@@ -254,6 +262,8 @@ Codex 9 月 8 日的[主线更新](https://github.com/openai/codex/commit/2cbbf0
 即使智能体报告成功，独立检查也应能拒绝不合格的补丁。是否接受或合并改动，由仓库策略决定。[Claude Ship](agent-design-space-source-notes_zh.md#source-claude-ship-2026-11)提供了把审查、修复与审批分开的例子。[Nadella 的访谈](agent-design-space-source-notes_zh.md#source-nadella-interview-2026-11)讨论了为什么要单独设计验证流程。
 
 **让智能体快速自查，发布时再独立验收。** 迁移时可以让两个版本处理同一份模型响应，并比较各阶段的输出。让智能体先在隔离环境复现差异，修复经审查后，再用有代表性的流量核验。[Anthropic 的 Rust 迁移](agent-design-space-source-notes_zh.md#source-anthropic-rust-verification-2026-12)采用了这套流程。[Ramp](agent-design-space-source-notes_zh.md#source-ramp-testing-2026-12)则在长期维护的回归测试之外，为各 PR 单独做临时测试。
+
+**用真实基准复核快速代理基准。** 快速基准让智能体能试很多改动，但随着代码变化，它可能与真实基准脱节。应在干净分支上用完整测试确认收益，排序与真实基准不再一致的代理基准要重建。在 [Antigravity 的优化运行](agent-design-space-source-notes_zh.md#source-antigravity-yardsticks-2026-12)中，超过 40% 起初有效的代理基准后来失准。
 
 | 状态转变 | 需要的证据 |
 |:-----------|:--------------------|

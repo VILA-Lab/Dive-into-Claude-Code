@@ -6,7 +6,7 @@
 
 Every production coding agent must answer the same recurring design questions. Claude Code is one set of answers. This guide maps the choices, explains where they can be combined, and asks what evidence would justify them in your own system.
 
-**Scope:** Claude Code architecture examples use the v2.1.88 snapshot. The [architecture analysis](architecture.md) describes that snapshot. Later releases and other systems are covered separately in the [source notes](agent-design-space-source-notes.md#refresh-2026-12-03).
+**Scope:** Claude Code architecture examples use the v2.1.88 snapshot. The [architecture analysis](architecture.md) describes that snapshot. Later releases and other systems are covered separately in the [source notes](agent-design-space-source-notes.md#refresh-2026-12-07).
 
 ---
 
@@ -67,6 +67,10 @@ A graph can define dependencies and acceptance conditions while an agent inside 
 
 **Set a failure policy for required hooks.** A failed pre-call check can prevent execution. A failed post-call check can withhold the result after an action has run. Decide how to inspect or recover that action's effects. [Codex CLI 0.173.0](agent-design-space-source-notes.md#source-codex-hook-failure-2026-12) exposes separate behavior at these two points.
 
+**Decide what an unattended run does when no one can approve.** An interactive session can pass an unchecked action, or one that needs a human reviewer, to a person. A headless run has nobody to ask. Decline the action and make the run report it, so it does not finish as if every action had been reviewed. [Claude Code v2.1.337](agent-design-space-source-notes.md#source-claude-code-unchecked-actions-2026-12) ends such headless runs with an error. [Codex CLI 0.174.0](agent-design-space-source-notes.md#source-codex-exec-approvals-2026-12) keeps the saved approval policy in headless runs and declines requests that need a person.
+
+**Review a call again after a hook changes it.** A verdict describes the input it saw. If a hook rewrites the arguments, discard the earlier verdict and review the new call. [Codex CLI 0.174.0](agent-design-space-source-notes.md#source-codex-exec-approvals-2026-12) requires a fresh Guardian review in this case.
+
 **Enforce rules where the action runs.** If an approval covers a sequence of calls, store and check its state at the gateway or sandbox. Test the approved sequence and a sequence that skips the approval. [AWS Greenlight](agent-design-space-source-notes.md#source-aws-greenlight-2026-12) gives an example of session-level policy enforced outside the harness.
 
 **Keep credentials outside the code sandbox.** Limit what the sandbox can mount and reach. Keep session history and credentials outside the sandbox. Where supported, use a proxy that adds credentials only to authorized requests. Compare [self-hosted Managed Agents](agent-design-space-source-notes.md#source-self-hosted-managed-agents-2026-11) with the [external sandbox prototypes](agent-design-space-source-notes.md#source-external-sandboxes-2026-11).
@@ -117,6 +121,8 @@ Codex's September 8 [main-branch update](https://github.com/openai/codex/commit/
 **Decide which instruction files apply and when edits take effect.** From Claude Code v2.1.277 (September 18, 2026), a project with no CLAUDE.md in the working directory or its parents uses AGENTS.md as project instructions. A [Project instructions setting](https://code.claude.com/docs/en/memory) offers four modes: CLAUDE.md, falling back to AGENTS.md when there is none (the default); both files; CLAUDE.md only; or managed instructions only. AGENTS.md loaded this way does not fire InstructionsLoaded hooks. [Codex 0.156.0](https://github.com/openai/codex/releases/tag/rust-v0.156.0) (September 22) reloads global instructions at each model-request boundary but rediscovers repository instructions only when the environment or trust level changes, and new subagents inherit the parent's applied snapshot.
 
 **Keep important skill instructions available after compaction.** [Superpowers v7.0.1](https://github.com/obra/superpowers/releases/tag/v7.0.1) moves supporting instructions into reference files read at the relevant step. Check that limits and recovery instructions remain available when the agent resumes. Check that references remain available after compaction, even if the skill loaded at startup.
+
+**Keep the current request through compaction.** Mark the user message that opened the current turn and protect it from summarizing, dropping, and truncation. Keep the summarize instruction itself out of the summary. Without these safeguards, agents using [Strands Agents](agent-design-space-source-notes.md#source-strands-turn-opener-2026-12) answered an earlier prompt, or stopped, after mid-loop summarization.
 
 **Questions to ask yourself:**
 
@@ -188,7 +194,9 @@ Treat these as conceptual boundaries; implementations need not use these functio
 
 **Decide whether a worker may question its brief.** In its [Fusion design account](https://cognition.com/blog/local-fusion), Cognition describes adjusting brief detail, how much the worker may question instructions, and exploration duties for each model pair. Include these choices in the delegation protocol and test them with the models and tasks you use.
 
-**Resolve identity for each action.** LangChain's [company harness account](https://www.langchain.com/blog/components-building-company-harness) distinguishes actions for a user from actions with service credentials. Some user-specific tools are restricted to direct messages. Define access for private, shared, and scheduled work, including the scope of retained memory.
+**Measure what delegation costs.** Count subagent calls and cost alongside the score. In [HarnessTax](agent-design-space-source-notes.md#source-harnesstax-2026-12), enabling subagents in Codex tripled the cost on Terminal-Bench 2.0 without raising success. [Deep Agents 0.7.45](agent-design-space-source-notes.md#source-deepagents-delegation-2026-12) limits delegation for two models to substantial, independent work, which lowered cost at a similar score in the authors' runs.
+
+**Resolve identity for each action.** LangChain's [company harness account](https://www.langchain.com/blog/components-building-company-harness) distinguishes actions for a user from actions with service credentials. Some user-specific tools are restricted to direct messages. Define access for private, shared, and scheduled work, including the scope of retained memory. In [Grok Build's shared agents](agent-design-space-source-notes.md#source-grok-build-multiplayer-2026-12), the agent acts as whichever teammate is steering it and does not load personal secrets or skills.
 
 **Questions to ask yourself:**
 
@@ -254,6 +262,8 @@ These decisions meet at the points where the system accepts work, resumes it, or
 Use checks that can reject a patch even when the agent reports success. Let repository policy determine which patches can be accepted or merged. [Claude Ship](agent-design-space-source-notes.md#source-claude-ship-2026-11) is one example of separating review, repairs, and approval. [Nadella's interview](agent-design-space-source-notes.md#source-nadella-interview-2026-11) explains why independent verification deserves its own design work.
 
 **Give the agent a fast check and the release a separate gate.** For a migration, replay the same model response through both versions and compare intermediate outputs. Let the agent reproduce a mismatch in isolation. After review, check the fix against representative traffic. [Anthropic's Rust migration](agent-design-space-source-notes.md#source-anthropic-rust-verification-2026-12) used this sequence. [Ramp](agent-design-space-source-notes.md#source-ramp-testing-2026-12) gives another example, with disposable checks for each PR alongside a maintained regression suite.
+
+**Re-check fast proxies against the real measure.** A quick benchmark lets agents try many changes, but it can drift from the real one as the code changes. Confirm gains on a clean branch with the full test suite, and rebuild a proxy whose ranking no longer agrees with the real benchmark. In [Antigravity's optimization runs](agent-design-space-source-notes.md#source-antigravity-yardsticks-2026-12), over 40% of initially valid proxies drifted.
 
 | Transition | Evidence to require |
 |:-----------|:--------------------|
