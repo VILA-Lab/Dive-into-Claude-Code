@@ -871,6 +871,7 @@ Claude Code 提供了一个具体起点：模型选择动作，周围的系统�
 | [**upstash/context7**](https://github.com/upstash/context7) [![Star](https://img.shields.io/github/stars/upstash/context7.svg?style=social&label=Star)](https://github.com/upstash/context7) | 2025 年 | 为 LLM 与 AI 编辑器提供实时库文档的 MCP 服务器。 |
 | [**microsoft/playwright-mcp**](https://github.com/microsoft/playwright-mcp) [![Star](https://img.shields.io/github/stars/microsoft/playwright-mcp.svg?style=social&label=Star)](https://github.com/microsoft/playwright-mcp) | 2024 年 | 微软官方 MCP 服务器，使用 accessibility tree 快照。 |
 | [**modelcontextprotocol/experimental-ext-interceptors**](https://github.com/modelcontextprotocol/experimental-ext-interceptors) [![Star](https://img.shields.io/github/stars/modelcontextprotocol/experimental-ext-interceptors.svg?style=social&label=Star)](https://github.com/modelcontextprotocol/experimental-ext-interceptors) | 2026 年 | 拦截器扩展提案（SEP-2624）的多语言参考实现。若被接受，对 MCP 请求做中间件式的检查与改写将成为协议级原语，而不再是各家 host 各自实现的钩子系统。目前明确标注为实验性，并非已被接受的官方 MCP 扩展。 |
+| [**LogBrewCo/mcp**](https://github.com/LogBrewCo/mcp) [![Star](https://img.shields.io/github/stars/LogBrewCo/mcp.svg?style=social&label=Star)](https://github.com/LogBrewCo/mcp) | 2026 年 9 月 | [LogBrew](https://logbrew.co) 的托管式 Streamable HTTP MCP 服务器（`https://logbrew.co/mcp`），通过带读取和可选写入权限范围的 OAuth 将 Claude Code 及其他 AI 编码智能体连接到线上错误、日志、分布式追踪、指标、版本发布与产品分析。提供慷慨免费套餐，无需信用卡。Apache-2.0。 |
 
 ### 专业领域智能体
 
